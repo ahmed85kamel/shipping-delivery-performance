@@ -1,0 +1,47 @@
+measure_name,display_folder,dax,format_string
+All Orders,01 Headline,COUNTROWS ( FactOrders ),"#,##0"
+Delivered Orders,01 Headline,SUM ( FactOrders[IsDeliveredWithDate] ),"#,##0"
+Non-Delivered Orders,01 Headline,[All Orders] - SUM ( FactOrders[IsDeliveredStatus] ),"#,##0"
+Late Orders,01 Headline,SUM ( FactOrders[IsLate] ),"#,##0"
+On-Time Orders,01 Headline,[Delivered Orders] - [Late Orders],"#,##0"
+Late %,01 Headline,"DIVIDE ( [Late Orders], [Delivered Orders] )",0.00%
+On-Time %,01 Headline,"DIVIDE ( [On-Time Orders], [Delivered Orders] )",0.00%
+Median Delivery Days,02 Delivery Time,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[DeliveryDays] )",0.00
+P90 Delivery Days,02 Delivery Time,"PERCENTILEX.INC ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[DeliveryDays], 0.90 )",0.00
+Mean Delivery Days,02 Delivery Time,"AVERAGEX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[DeliveryDays] )",0.00
+Median Delay Days (Late Only),02 Delivery Time,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsLate] = 1 ), FactOrders[DelayDays] )",0.0
+P90 Delay Days (Late Only),02 Delivery Time,"PERCENTILEX.INC ( FILTER ( FactOrders, FactOrders[IsLate] = 1 ), FactOrders[DelayDays], 0.90 )",0.0
+Median Approval Days,03 Stages,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[ApprovalDays] )",0.00
+Median Handling Days,03 Stages,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[HandlingDays] )",0.00
+Median Transit Days,03 Stages,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[TransitDays] )",0.00
+Mean Handling Days,03 Stages,"AVERAGEX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[HandlingDays] )",0.00
+Mean Transit Days,03 Stages,"AVERAGEX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[TransitDays] )",0.00
+Median Handling Days (Late),03 Stages,"CALCULATE ( [Median Handling Days], FactOrders[IsLate] = 1 )",0.00
+Median Handling Days (On-Time),03 Stages,"CALCULATE ( [Median Handling Days], FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 )",0.00
+Median Transit Days (Late),03 Stages,"CALCULATE ( [Median Transit Days], FactOrders[IsLate] = 1 )",0.00
+Median Transit Days (On-Time),03 Stages,"CALCULATE ( [Median Transit Days], FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 )",0.00
+Median Promise Days,04 Promise,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[PromiseDays] )",0.00
+Median Buffer Days,04 Promise,"MEDIANX ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[BufferDays] )",0.0
+Buffer P10 Days,04 Promise,"PERCENTILEX.INC ( FILTER ( FactOrders, FactOrders[IsDeliveredWithDate] = 1 ), FactOrders[BufferDays], 0.10 )",0.0
+Promise Minus Typical Actual Days,04 Promise,[Median Promise Days] - [Median Delivery Days],0.00
+Same-State Late %,05 Routes,"CALCULATE ( [Late %], DimRoute[SameState] = TRUE () )",0.00%
+Cross-State Late %,05 Routes,"CALCULATE ( [Late %], DimRoute[SameState] = FALSE () )",0.00%
+Excess Late Orders vs Overall,05 Routes,"[Late Orders] - [Delivered Orders] * CALCULATE ( [Late %], ALL ( DimRoute ) )","#,##0.0"
+Seller Delivered Orders (Pairs),06 Sellers,SUM ( FactOrderSeller[IsDeliveredWithDate] ),"#,##0"
+Seller Late Orders (Pairs),06 Sellers,SUM ( FactOrderSeller[IsLate] ),"#,##0"
+Seller Late % (Pairs),06 Sellers,"DIVIDE ( [Seller Late Orders (Pairs)], [Seller Delivered Orders (Pairs)] )",0.00%
+Share of All Late Orders %,06 Sellers,"DIVIDE ( [Seller Late Orders (Pairs)], CALCULATE ( [Seller Late Orders (Pairs)], ALL ( DimSeller ) ) )",0.00%
+Items (Delivered Orders),07 Categories & Freight,SUM ( FactOrderItems[IsDeliveredItem] ),"#,##0"
+Late Item %,07 Categories & Freight,"DIVIDE ( SUM ( FactOrderItems[IsLateItem] ), [Items (Delivered Orders)] )",0.00%
+Total Freight BRL (Delivered),07 Categories & Freight,"CALCULATE ( SUM ( FactOrders[OrderFreightBRL] ), FactOrders[IsDeliveredWithDate] = 1 )","#,##0.00"
+Mean Freight per Delivered Order BRL,07 Categories & Freight,"DIVIDE ( [Total Freight BRL (Delivered)], [Delivered Orders] )","#,##0.00"
+Freight Share of Order Value %,07 Categories & Freight,"DIVIDE ( [Total Freight BRL (Delivered)], CALCULATE ( SUM ( FactOrders[OrderPriceBRL] ), FactOrders[IsDeliveredWithDate] = 1 ) + [Total Freight BRL (Delivered)] )",0.00%
+Reviewed Delivered Orders,08 Reviews,SUM ( FactOrders[IsReviewed] ),"#,##0"
+Review Coverage %,08 Reviews,"DIVIDE ( [Reviewed Delivered Orders], [Delivered Orders] )",0.00%
+Avg Review Score,08 Reviews,"AVERAGEX ( FILTER ( FactOrders, FactOrders[IsReviewed] = 1 ), FactOrders[ReviewScore] )",0.00
+Avg Review Score (Late),08 Reviews,"CALCULATE ( [Avg Review Score], FactOrders[IsLate] = 1 )",0.00
+Avg Review Score (On-Time),08 Reviews,"CALCULATE ( [Avg Review Score], FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 )",0.00
+1-Star % (Late),08 Reviews,"DIVIDE ( CALCULATE ( SUM ( FactOrders[IsOneStar] ), FactOrders[IsLate] = 1 ), CALCULATE ( [Reviewed Delivered Orders], FactOrders[IsLate] = 1 ) )",0.00%
+1-Star % (On-Time),08 Reviews,"DIVIDE ( CALCULATE ( SUM ( FactOrders[IsOneStar] ), FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 ), CALCULATE ( [Reviewed Delivered Orders], FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 ) )",0.00%
+5-Star % (Late),08 Reviews,"DIVIDE ( CALCULATE ( SUM ( FactOrders[IsFiveStar] ), FactOrders[IsLate] = 1 ), CALCULATE ( [Reviewed Delivered Orders], FactOrders[IsLate] = 1 ) )",0.00%
+5-Star % (On-Time),08 Reviews,"DIVIDE ( CALCULATE ( SUM ( FactOrders[IsFiveStar] ), FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 ), CALCULATE ( [Reviewed Delivered Orders], FactOrders[IsLate] = 0, FactOrders[IsDeliveredWithDate] = 1 ) )",0.00%

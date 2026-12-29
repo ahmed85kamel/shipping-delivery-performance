@@ -1,0 +1,4 @@
+group,reviewed_orders,mean_score,median_score,one_star_orders,one_star_pct,one_star_pct_ci_low,one_star_pct_ci_high,five_star_orders,five_star_pct,five_star_pct_ci_low,five_star_pct_ci_high,mean_diff_ci_low,mean_diff_ci_high,mann_whitney_u,mann_whitney_p_value,cliffs_delta
+late,6381,2.27,1.0,3427.0,53.71,52.48,54.93,1058.0,16.58,15.69,17.51,,,,,
+on_time,89443,4.29,5.0,5913.0,6.61,6.45,6.78,55709.0,62.28,61.97,62.6,,,,,
+difference_late_minus_on_time,95824,-2.02,,,47.1,45.86,48.33,,-45.7,-46.65,-44.72,-2.06,-1.98,103466343.0,0.0,-0.637

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Shipping &amp; Delivery Performance — Olist Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e7e4dd; --panel:#f7f5f0; --panel2:#efece4; --ink:#17202b; --muted:#5a6572;
+  --line:#c9c4b8; --line-dark:#17202b; --orange:#e64d00; --orange-bright:#ff5a00;
+  --orange-soft:#ffe3d3; --steel:#3d5a73; --steel-soft:#dbe4ec; --ok:#1e7a4c; --ok-soft:#d8ecdf;
+  --bad:#c22e1c; --bad-soft:#f8ddd6; --amber:#9a6a00; --amber-soft:#f3e5c3;
+  --header-bg:#17202b; --header-fg:#f2efe8; --th-bg:#22303f; --th-fg:#f2efe8;
+  --grid:rgba(23,32,43,.07); --shadow:rgba(23,32,43,.16);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d131b; --panel:#16202c; --panel2:#1c2938; --ink:#e9eef4; --muted:#9fb0c0;
+  --line:#33465c; --line-dark:#5b7189; --orange:#ff7a29; --orange-bright:#ff8a3d;
+  --orange-soft:#3d2413; --steel:#8fb4d4; --steel-soft:#22384d; --ok:#4cc38a; --ok-soft:#173527;
+  --bad:#ff8a75; --bad-soft:#3d1f18; --amber:#e5b84d; --amber-soft:#38300f;
+  --header-bg:#0a0f16; --header-fg:#f2efe8; --th-bg:#0a0f16; --th-fg:#e9eef4;
+  --grid:rgba(233,238,244,.06); --shadow:rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:"Barlow",system-ui,sans-serif;font-size:15.5px;line-height:1.55;
+  background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px),var(--bg) linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;transition:background-color .25s,color .25s;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0;line-height:1.05}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+/* header: waybill */
+header{background:var(--header-bg);color:var(--header-fg);border-bottom:6px solid var(--orange-bright)}
+.hazard{height:10px;background:repeating-linear-gradient(45deg,var(--orange-bright) 0 14px,#17202b 14px 28px)}
+.header-in{max-width:1180px;margin:0 auto;padding:22px 16px 18px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.waybill{flex:1 1 420px;min-width:0}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--orange-bright)}
+header h1{font-size:clamp(34px,6vw,56px);font-weight:700;margin:4px 0 6px}
+header h1 .amp{color:var(--orange-bright)}
+.subtitle{color:#c3ccd6;max-width:640px;margin:0;font-size:15px}
+.stamp{border:2px dashed var(--orange-bright);color:var(--orange-bright);padding:8px 12px;transform:rotate(2deg);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:center;line-height:1.7}
+.barcode{height:34px;width:150px;background:repeating-linear-gradient(90deg,#f2efe8 0 2px,transparent 2px 5px,#f2efe8 5px 6px,transparent 6px 11px,#f2efe8 11px 14px,transparent 14px 17px)}
+.header-side{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.route-line{display:flex;align-items:center;gap:0;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#c3ccd6;margin-top:14px;flex-wrap:wrap}
+.route-line .node{width:11px;height:11px;border:3px solid var(--orange-bright);border-radius:50%;background:var(--header-bg);flex:none}
+.route-line .seg{height:0;border-top:3px dashed #5b7189;width:clamp(28px,7vw,84px);flex:none}
+.route-line .lbl{margin:0 8px;letter-spacing:.08em}
+.theme-btn{background:transparent;color:var(--header-fg);border:1.5px solid #5b7189;padding:7px 14px;cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.theme-btn:hover{border-color:var(--orange-bright);color:var(--orange-bright)}
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line-dark)}
+.tabs-in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{flex:none;background:none;border:none;border-bottom:4px solid transparent;color:var(--muted);cursor:pointer;
+  font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:18px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:12px 14px 8px}
+.tab .tn{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--orange);margin-right:6px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--orange-bright)}
+.tab:hover{color:var(--ink)}
+section.page{display:none;padding-top:22px}
+section.page.active{display:block}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(5,1fr)}
+.cols2{grid-template-columns:1fr 1fr}
+.cols32{grid-template-columns:3fr 2fr}
+.card{background:var(--panel);border:1.5px solid var(--line-dark);box-shadow:4px 4px 0 var(--shadow);padding:16px;min-width:0}
+.card h2{font-size:24px;font-weight:700}
+.card h3{font-size:19px;font-weight:600}
+.card .note{color:var(--muted);font-size:13px;margin:6px 0 0}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  border:1.5px solid var(--line-dark);padding:2px 8px;margin-bottom:10px;background:var(--panel2)}
+.tag.hot{background:var(--orange-bright);border-color:var(--orange-bright);color:#fff}
+.tag.est{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--steel)}
+.kpi.hot::before{background:var(--orange-bright)}
+.kpi .k-label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.kpi .k-val{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(34px,4.5vw,46px);font-weight:700;line-height:1.05}
+.kpi .k-val .unit{font-size:.5em;color:var(--muted)}
+.kpi.hot .k-val{color:var(--orange)}
+.kpi .k-sub{font-size:13px;color:var(--muted)}
+.verdict{border-left:8px solid var(--orange-bright);background:var(--panel);border-top:1.5px solid var(--line-dark);
+  border-right:1.5px solid var(--line-dark);border-bottom:1.5px solid var(--line-dark);box-shadow:4px 4px 0 var(--shadow);padding:16px 18px}
+.verdict p{margin:0;font-size:17px}
+.verdict strong{color:var(--orange)}
+/* bars */
+.barrow{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.barrow .bl{font-family:"IBM Plex Mono",monospace;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barrow .bv{font-family:"IBM Plex Mono",monospace;font-size:12.5px;text-align:right;font-weight:600}
+.track{height:16px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.fill{height:100%;background:var(--steel)}
+.fill.hot{background:var(--orange-bright)}
+.fill.bad{background:var(--bad)}
+.fill.ok{background:var(--ok)}
+.fill.amber{background:var(--amber)}
+.stack{display:flex;height:34px;border:1.5px solid var(--line-dark);overflow:hidden;margin:10px 0 6px}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend .sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line-dark)}
+/* table */
+.tbl-wrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th{background:var(--th-bg);color:var(--th-fg);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;text-align:right;padding:8px 10px;white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap}
+td:first-child{text-align:left;font-weight:600}
+tr.hl td{background:var(--orange-soft)}
+td .pill{display:inline-block;padding:1px 7px;font-size:11px;font-weight:700}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+/* controls */
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0 4px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+select{background:var(--panel);color:var(--ink);border:1.5px solid var(--line-dark);padding:8px 10px;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;max-width:100%}
+.scope{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);border:1px dashed var(--line);
+  padding:8px 10px;margin-top:12px}
+.scope b{color:var(--orange)}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.detail{background:var(--panel2);border:1px solid var(--line);padding:10px}
+.detail .d-l{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.detail .d-v{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;font-weight:700;line-height:1.1}
+ul.tight{margin:8px 0 0;padding-left:20px}
+ul.tight li{margin:6px 0}
+.decisions{counter-reset:dec;list-style:none;margin:10px 0 0;padding:0}
+.decisions li{counter-increment:dec;display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.decisions li::before{content:counter(dec,decimal-leading-zero);font-family:"IBM Plex Mono",monospace;font-weight:700;
+  color:#fff;background:var(--orange-bright);height:fit-content;padding:2px 7px;font-size:12px;flex:none}
+.decisions b{color:var(--orange)}
+footer{margin-top:34px;border-top:2px solid var(--line-dark);padding-top:18px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.defs h3{font-size:17px;margin-bottom:4px}
+.defs p{margin:0;font-size:13.5px;color:var(--muted)}
+.honesty{background:var(--header-bg);color:#d6dde6;padding:18px;margin-top:16px;border-left:8px solid var(--orange-bright)}
+.honesty h3{color:var(--orange-bright);font-size:20px}
+.honesty p{margin:8px 0 0;font-size:14px}
+.honesty a{color:var(--orange-bright)}
+svg text{font-family:"IBM Plex Mono",monospace}
+.chart-box{width:100%;overflow:hidden}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.cols2,.cols32{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .barrow{grid-template-columns:92px 1fr 64px}
+  .header-side{align-items:flex-start}
+  .tab{font-size:16px;padding:10px 9px 7px}
+  .card{padding:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hazard"></div>
+  <div class="header-in">
+    <div class="waybill">
+      <div class="eyebrow">Waybill № OLIST-2016/2018 · Marketplace operations</div>
+      <h1>Shipping <span class="amp">&amp;</span> Delivery Performance</h1>
+      <p class="subtitle">Where do late deliveries actually come from — seller handling, carrier transit, routes, or the promise itself? 96,470 delivered orders from a real Brazilian marketplace, decomposed stage by stage.</p>
+      <div class="route-line" aria-hidden="true">
+        <span class="node"></span><span class="lbl">PURCHASE</span><span class="seg"></span>
+        <span class="node"></span><span class="lbl">APPROVAL</span><span class="seg"></span>
+        <span class="node"></span><span class="lbl">SELLER HANDLING</span><span class="seg"></span>
+        <span class="node"></span><span class="lbl">CARRIER TRANSIT</span><span class="seg"></span>
+        <span class="node"></span><span class="lbl">DELIVERED</span>
+      </div>
+    </div>
+    <div class="header-side">
+      <button class="theme-btn" id="themeBtn" type="button">Dark mode</button>
+      <div class="stamp">Real historical data<br>2016 – 2018 · Not synthetic</div>
+      <div class="barcode" aria-hidden="true"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Dashboard pages">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-page="exec" aria-selected="true"><span class="tn">01</span>Executive</button>
+    <button class="tab" role="tab" data-page="stage" aria-selected="false"><span class="tn">02</span>Stage decomposition</button>
+    <button class="tab" role="tab" data-page="routes" aria-selected="false"><span class="tn">03</span>Routes &amp; sellers</button>
+    <button class="tab" role="tab" data-page="customer" aria-selected="false"><span class="tn">04</span>Customer impact &amp; decisions</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 01 EXECUTIVE ============ -->
+<section class="page active" id="page-exec">
+  <div class="grid kpis">
+    <div class="card kpi"><div class="k-label">Delivered orders (base)</div><div class="k-val">96,470</div><div class="k-sub">with a delivery date, of 99,441 orders</div></div>
+    <div class="card kpi hot"><div class="k-label">Late rate</div><div class="k-val">6.77<span class="unit">%</span></div><div class="k-sub">6,534 late · 93.23% on time</div></div>
+    <div class="card kpi"><div class="k-label">Median delivery</div><div class="k-val">10.22<span class="unit"> d</span></div><div class="k-sub">mean 12.56 d · P90 23.10 d</div></div>
+    <div class="card kpi hot"><div class="k-label">Median late delay</div><div class="k-val">7.0<span class="unit"> d</span></div><div class="k-sub">past promise · P90 22.0 d</div></div>
+    <div class="card kpi"><div class="k-label">Review: late vs on-time</div><div class="k-val">2.27 <span class="unit">vs</span> 4.29</div><div class="k-sub">mean stars · association, not causation</div></div>
+  </div>
+
+  <div class="verdict" style="margin-top:14px">
+    <p><strong>Verdict:</strong> lateness is a transit-tail problem, not a promise problem. Carrier transit holds <strong>82.33%</strong> of late orders' excess days, the median promise already pads delivery by <strong>+12.0 days</strong> — and late still means a median <strong>7.0 days</strong> past that promise. This is severity, not near-misses: only 1.34% of orders land exactly on the promised day.</p>
+  </div>
+
+  <div class="grid cols32" style="margin-top:14px">
+    <div class="card">
+      <span class="tag">Monthly trend · purchase month</span>
+      <h2>Late rate by month — peak months break the system</h2>
+      <p class="note">Mature months only (≥1,000 delivered orders). Worst: <b>2018-03 at 18.96%</b> late (1,328 of 7,003). Best: 2018-06 at 1.16% — then 2018-08 rebounds to 6.19%, so the improvement was not stable.</p>
+      <div class="controls">
+        <label>From month<select id="monthFrom"></select></label>
+        <label>To month<select id="monthTo"></select></label>
+      </div>
+      <div class="chart-box" id="monthChart"></div>
+      <div class="scope" id="monthScope"></div>
+    </div>
+    <div class="card">
+      <span class="tag">Promise buffer</span>
+      <h2>Promises are padded — and still missed</h2>
+      <div class="detail-grid" style="grid-template-columns:1fr 1fr">
+        <div class="detail"><div class="d-l">Median promise</div><div class="d-v">23.23 d</div></div>
+        <div class="detail"><div class="d-l">Median actual</div><div class="d-v">10.22 d</div></div>
+        <div class="detail"><div class="d-l">Median buffer</div><div class="d-v" style="color:var(--orange)">+12.0 d early</div></div>
+        <div class="detail"><div class="d-l">Buffer P10 – P90</div><div class="d-v">+2.0 to +22.0 d</div></div>
+      </div>
+      <div id="bufferBars" style="margin-top:14px"></div>
+      <p class="note">36.22% of orders arrive more than 14 days early. <b>Zero of 27 routes</b> with ≥500 orders promise below their typical actual delivery — the tightest pad (SP→ES) is still +10.53 days. Blanket promise extension would hide the transit tail, not fix it.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <span class="tag hot">What to fix first</span>
+    <h2>The short list</h2>
+    <ul class="tight">
+      <li><b>Transit tail on SP→RJ</b> — 14.12% late on 8,158 orders; that one route is 1,152 late orders.</li>
+      <li><b>Transit-tail alert at ~15 days</b> — the on-time P90 transit benchmark is 15.26 days; late median transit is 26.20 days.</li>
+      <li><b>2-day seller handling SLA</b> — handling is 15.73% of excess days; enforce on outliers, not just late counts.</li>
+      <li><b>Peak-month contingency</b> — late rate hit 18.96% (2018-03), 14.13% (2018-02), 12.40% (2017-11).</li>
+    </ul>
+    <p class="note">Full decisions with estimated impact are on page 04. Scenarios there are labelled estimates, not forecasts.</p>
+  </div>
+</section>
+
+<!-- ============ 02 STAGE ============ -->
+<section class="page" id="page-stage">
+  <div class="verdict">
+    <p><strong>Delay lives in carrier transit</strong> (median 26.20 d late vs 6.95 d on-time), secondarily in <strong>seller handling</strong> (3.05 vs 1.76 d). Approval is a non-issue (0.02 vs 0.01 d).</p>
+  </div>
+  <div class="grid cols2" style="margin-top:14px">
+    <div class="card">
+      <span class="tag">Stage medians · days</span>
+      <h2>Late vs on-time, stage by stage</h2>
+      <div id="stageBars" style="margin-top:12px"></div>
+      <div class="legend"><span><span class="sw" style="background:var(--orange-bright)"></span>Late orders (6,534)</span>
+      <span><span class="sw" style="background:var(--steel)"></span>On-time orders (89,936)</span></div>
+      <p class="note">Means tell the same story: transit 27.89 vs 7.98 d; handling 5.55 vs 2.60 d. Overall medians: handling 1.82 d, transit 7.10 d, delivery 10.22 d.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Excess-day attribution</span>
+      <h2>Where late orders' extra days sit</h2>
+      <div class="stack" role="img" aria-label="Transit 82.33 percent, handling 15.73 percent, approval 1.94 percent of excess days">
+        <div style="background:var(--orange-bright);width:82.33%">TRANSIT 82.33%</div>
+        <div style="background:var(--steel);width:15.73%">15.73%</div>
+        <div style="background:var(--muted);width:1.94%"></div>
+      </div>
+      <div class="legend"><span><span class="sw" style="background:var(--orange-bright)"></span>Carrier transit — 138,659.9 excess days</span>
+      <span><span class="sw" style="background:var(--steel)"></span>Seller handling — 26,493.7</span>
+      <span><span class="sw" style="background:var(--muted)"></span>Approval — 3,260.6 (1.94%)</span></div>
+      <ul class="tight">
+        <li>Transit is the dominant stage in <b>5,418 late orders (82.92%)</b>.</li>
+        <li>Handling dominates in 1,041 (15.93%); approval in just 60 (0.92%).</li>
+      </ul>
+      <p class="note">Method: each late order's stage duration minus the on-time median for that stage, floored at 0; shares of total excess days. Descriptive decomposition — not causal attribution. Fixed scope: all 6,534 late orders.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <span class="tag">Stage table · fractional days</span>
+    <h2>Mean / median / P90 by group</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Group</th><th>Orders</th><th>Approval med</th><th>Handling mean</th><th>Handling med</th><th>Handling P90</th><th>Transit mean</th><th>Transit med</th><th>Transit P90</th><th>Delivery med</th><th>Promise med</th></tr></thead>
+      <tbody>
+        <tr><td>All delivered</td><td>96,470</td><td>0.01</td><td>2.80</td><td>1.82</td><td>5.99</td><td>9.33</td><td>7.10</td><td>18.90</td><td>10.22</td><td>23.23</td></tr>
+        <tr><td>On time</td><td>89,936</td><td>0.01</td><td>2.60</td><td>1.76</td><td>5.71</td><td>7.98</td><td>6.95</td><td>15.26</td><td>9.81</td><td>23.27</td></tr>
+        <tr class="hl"><td>Late</td><td>6,534</td><td>0.02</td><td>5.55</td><td>3.05</td><td>13.97</td><td>27.89</td><td>26.20</td><td>44.78</td><td>31.25</td><td>22.48</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Late orders were actually promised slightly <i>faster</i> (median promise 22.48 vs 23.27 d) — but the gap is tiny next to a 19.25-day transit-median gap. Data-quality bound: 1,350 delivered orders have negative handling duration and 23 negative transit in the source timestamps; medians are robust, order-level SLA penalties would not be.</p>
+  </div>
+</section>
+
+<!-- ============ 03 ROUTES & SELLERS ============ -->
+<section class="page" id="page-routes">
+  <div class="grid cols2">
+    <div class="card">
+      <span class="tag">Same-state vs cross-state</span>
+      <h2>Crossing a state line doubles late risk</h2>
+      <div id="sameCross" style="margin-top:12px"></div>
+      <p class="note">Same-state: 4.50% late (1,563 of 34,701), median delivery 6.55 d, median transit 3.63 d, mean freight BRL 15.45. Cross-state: 8.05% late (4,971 of 61,769), median delivery 12.79 d, median transit 9.17 d, mean freight BRL 26.91.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Route explorer · seller state → customer state</span>
+      <h2>Inspect a route</h2>
+      <div class="controls">
+        <label>Minimum volume<select id="routeMin">
+          <option value="500" selected>≥500 orders (big routes)</option>
+          <option value="100">≥100 orders (all in outputs)</option>
+        </select></label>
+        <label>Route<select id="routeSel"></select></label>
+      </div>
+      <div class="detail-grid" id="routeDetail"></div>
+      <div class="scope" id="routeScope"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <span class="tag hot">Worst routes</span>
+    <h2 id="worstTitle">Worst big routes (≥500 delivered orders)</h2>
+    <p class="note">SP→RJ alone holds 1,152 late orders — 17.6% of all late orders — at 14.12% late, +599.5 excess late orders vs the overall 6.77% rate. The top-5 big routes together hold 1,879 late orders (28.8% of all lateness) on 13,858 orders. Best big routes: RS→SP 1.20%, MG→MG 2.49%, PR→PR 2.66%.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Route</th><th>Delivered</th><th>Late</th><th>Late %</th><th>Median delivery</th><th>Median transit</th><th>Median buffer</th><th>Excess late vs 6.77%</th></tr></thead>
+      <tbody id="routeTable"></tbody>
+    </table></div>
+    <p class="note">Order grain, first item's seller (1,275 delivered orders are multi-seller). Table recomputes from the embedded route aggregates when the minimum-volume filter above changes. Smaller routes can be worse — SP→AL is 23.92% on 255 orders — but carry less volume.</p>
+  </div>
+
+  <div class="grid cols2" style="margin-top:14px">
+    <div class="card">
+      <span class="tag">Seller Pareto · ≥50 delivered orders</span>
+      <h2>Repeat-late sellers: concentrated, not just top-10</h2>
+      <p class="note">Top-10 repeat-late sellers = <b>1,027 late orders = 15.72%</b> of all late orders, yet their late rates are only 5.28–10.50% — they rank high through volume (930–1,819 orders each, all SP-based). It takes <b>98 sellers</b> to reach 50% of late orders (425 sellers have ≥50 orders).</p>
+      <div class="tbl-wrap"><table style="min-width:460px">
+        <thead><tr><th>#</th><th>State</th><th>Delivered</th><th>Late</th><th>Late %</th><th>Median handling</th><th>Cumulative share</th></tr></thead>
+        <tbody id="sellerTable"></tbody>
+      </table></div>
+      <p class="note">Seller IDs are the dataset's anonymised hashes; shown by rank. One actionable outlier: the #6 seller by late orders has median handling of <b>10.98 days</b> vs 1.82 overall. Distinct (order, seller) grain.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Categories · item grain</span>
+      <h2>Category lens: furniture is slow</h2>
+      <div class="controls">
+        <label>Minimum items<select id="catMin">
+          <option value="1000" selected>≥1,000 items</option>
+          <option value="100">≥100 items</option>
+          <option value="0">All categories</option>
+        </select></label>
+        <label>Category<select id="catSel"></select></label>
+      </div>
+      <div id="catBars" style="margin-top:12px"></div>
+      <div class="detail-grid" id="catDetail"></div>
+      <div class="scope" id="catScope"></div>
+      <p class="note">Among big categories, <b>office_furniture</b> is worst at 7.97% late items with a 19.02-day median delivery — by far the slowest — and BRL 40.20 mean freight. The big-category spread (4.18–7.97%) is narrower than the route spread: category is a secondary lens, except bulky furniture.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 CUSTOMER & DECISIONS ============ -->
+<section class="page" id="page-customer">
+  <div class="grid cols2">
+    <div class="card">
+      <span class="tag">Review impact · association</span>
+      <h2>Late orders score far worse</h2>
+      <div id="reviewBars" style="margin-top:12px"></div>
+      <ul class="tight">
+        <li>Mean score <b>2.27 vs 4.29</b> — difference −2.02 stars, 95% CI −2.06 to −1.98. Median 1 vs 5.</li>
+        <li>1-star: <b>53.71% vs 6.61%</b> (+47.10 pp, Newcombe 95% CI +45.86 to +48.33).</li>
+        <li>5-star: 16.58% vs 62.28% (−45.70 pp, 95% CI −46.65 to −44.72).</li>
+        <li>Mann-Whitney U = 103,466,343, p &lt; 0.001; Cliff's delta −0.637 (large effect).</li>
+      </ul>
+      <p class="note">Denominators are reviewed orders (late 6,381; on-time 89,443; 99.33% review coverage). Strong <b>association</b> — the data cannot prove lateness alone caused the scores.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Freight signal</span>
+      <h2>Freight prices difficulty; it doesn't buy punctuality</h2>
+      <div id="freightBars" style="margin-top:12px"></div>
+      <p class="note">Late % rises across freight quartiles (Q1 cheapest 4.40% → Q4 most expensive 7.96%) while median transit rises 3.33 → 9.12 d. Spearman ρ = 0.407 (freight vs transit). Mean freight: BRL 25.25 late vs 22.61 on-time; delivered freight totals BRL 2,198,145.90. No service-level field exists, so this is a risk flag, not a lever.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <span class="tag est">Estimates — mechanical scenarios, not forecasts</span>
+    <h2>Improvement scenarios: where the headroom is</h2>
+    <div id="scenarioBars" style="margin-top:12px"></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Scenario (estimate)</th><th>Assumption</th><th>Late % after</th><th>Late orders avoided</th></tr></thead>
+      <tbody>
+        <tr><td>A · Transit cap</td><td style="white-space:normal;font-family:inherit;text-align:left">Every transit capped at 15.26 d (on-time P90)</td><td><span class="pill ok">2.24%</span></td><td>4,369.0</td></tr>
+        <tr><td>B · Handling SLA 2 d</td><td style="white-space:normal;font-family:inherit;text-align:left">Every seller handling capped at 2.0 d</td><td><span class="pill ok">5.13%</span></td><td>1,581.0</td></tr>
+        <tr><td>B′ · Handling SLA 3 d</td><td style="white-space:normal;font-family:inherit;text-align:left">Every seller handling capped at 3.0 d</td><td>5.38%</td><td>1,346.0</td></tr>
+        <tr><td>C · Top-5 routes fixed</td><td style="white-space:normal;font-family:inherit;text-align:left">SP→RJ/CE/BA/ES, PR→RJ each improve to 6.77%</td><td><span class="pill ok">5.80%</span></td><td>940.2</td></tr>
+        <tr><td>D · Top-10 sellers fixed</td><td style="white-space:normal;font-family:inherit;text-align:left">Each improves to 6.77% (pair grain)</td><td>6.65%</td><td>121.5</td></tr>
+        <tr class="hl"><td>E · A + B combined</td><td style="white-space:normal;font-family:inherit;text-align:left">Transit cap + 2-day handling SLA together</td><td><span class="pill ok">0.70%</span></td><td>5,858.0</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Base late rate 6.77% (6,534 late). Scenarios <b>overlap and must not be added together</b> — E is less than A + B. Transit headroom is ~2.8× the handling SLA and ~4.6× the top-5-route fix; fixing only the top-10 sellers barely moves the headline (−0.13 pp).</p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <span class="tag hot">Decisions</span>
+    <h2>Recommended actions, each with its number</h2>
+    <ol class="decisions">
+      <li><div><b>Attack the transit tail on SP→RJ first</b>, then SP→CE/BA/ES and PR→RJ. Top-5 routes to the overall rate ≈ 940.2 fewer late orders (6.77% → 5.80%, scenario C estimate). Route-level capacity/service review — the carrier is not identified in this data.</div></li>
+      <li><div><b>Set a transit-tail alert, not just a late-% target.</b> An order in transit past ~15 days (on-time P90 = 15.26 d) is the intervention trigger, before it crosses the promise (scenario A estimate: → 2.24%).</div></li>
+      <li><div><b>Impose a 2-day seller handling SLA</b> with outlier enforcement (scenario B estimate: → 5.13%). Enforce by handling distribution — e.g. the 10.98-day median-handling seller — not late count alone.</div></li>
+      <li><div><b>Don't build the plan around the top-10 sellers.</b> They hold 15.72% of late orders but fixing all ten is only ≈121.5 fewer late orders; 98 sellers cover 50%. Make seller action systemic (SLA + handling dashboards).</div></li>
+      <li><div><b>Recalibrate promises by route instead of padding more.</b> Median buffer is already +12.0 d and 36.22% arrive &gt;14 d early. Test tighter route-specific promises; spend saved buffer on proactive delay warnings.</div></li>
+      <li><div><b>Plan peak-month contingency</b> around the observed break pattern: 18.96% late in 2018-03, 14.13% in 2018-02, 12.40% in 2017-11, with median transit stretching to 9.88–11.02 d. Cause is not in the data — investigate before attributing.</div></li>
+      <li><div><b>Treat bulky categories separately.</b> office_furniture: 7.97% late, 19.02 d median delivery, BRL 40.20 mean freight — category-specific handling/promise rules beat one marketplace-wide promise.</div></li>
+      <li><div><b>Run service recovery at promise-crossing.</b> Late orders average 2.27 stars with 53.71% 1-star (association, not proven causation). Target the 6,534-order late population; measure score recovery before claiming impact.</div></li>
+      <li><div><b>Fix timestamp capture</b> before operationalising stage KPIs: 1,350 negative handling durations, 23 negative transit, 1,275 multi-seller orders needing an explicit route rule.</div></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <h2 style="font-size:26px;margin-bottom:12px">KPI definitions</h2>
+  <div class="defs">
+    <div><h3>Base &amp; late</h3><p>Base = 96,470 delivered orders with a delivery date (of 99,441; 2,963 non-delivered and 8 delivered-without-date counted and excluded). Late = delivered calendar date after the estimated delivery date.</p></div>
+    <div><h3>Stages</h3><p>Approval = purchase → approval. Seller handling = approval → carrier handover. Carrier transit = handover → delivered. Fractional days from timestamps; medians unless stated.</p></div>
+    <div><h3>Buffer</h3><p>Estimated delivery date minus actual delivery date, in calendar days. Positive = early. Median +12.0 d; P10 +2.0, P90 +22.0.</p></div>
+    <div><h3>Routes &amp; sellers</h3><p>Route = seller state → customer state at order grain, first item's seller. Seller Pareto at distinct (order, seller) grain, sellers with ≥50 delivered orders. Categories at item grain.</p></div>
+    <div><h3>Review impact</h3><p>Earliest review per order; denominators are reviewed orders. Wilson/Newcombe/Welch 95% CIs as labelled. Association, not causation.</p></div>
+    <div><h3>Scenarios</h3><p>Mechanical re-dating or expected-value estimates under stated assumptions. They overlap, must not be summed, and are not forecasts.</p></div>
+  </div>
+  <div class="honesty">
+    <h3>Honesty &amp; source</h3>
+    <p><b>Source:</b> Brazilian E-Commerce Public Dataset by Olist (Kaggle <span class="mono">olistbr/brazilian-ecommerce</span>), licence <b>CC BY-NC-SA 4.0</b> — attribute Olist; non-commercial use.</p>
+    <p>Real historical anonymised marketplace orders, purchases 2016-09-04 → 2018-10-17 (delivered trend effectively ends 2018-08). This is <b>not synthetic data</b>, not a shipping company's internal dataset, and not any employer's data. The <b>carrier is not identified</b> in the data — "carrier transit" is a stage between timestamps, and no carrier is named or blamed. Review impact is <b>association, not causation</b>. Scenarios are <b>estimates</b> under stated mechanical assumptions. Every number on this page is computed from the dataset outputs (summary + CSV aggregates); filters recompute only from those embedded aggregates, and fixed-scope sections are labelled as such.</p>
+  </div>
+</footer>
+</div>
+
+<script>
+"use strict";
+const DATA = {"monthly": [{"purchase_month": "2016-09", "delivered_orders": 1, "late_orders": 1, "late_pct": 100.0, "median_delivery_days": 54.81, "median_handling_days": 53.21, "median_transit_days": 1.61, "median_buffer_days": -36.0, "mean_review_score": 1.0}, {"purchase_month": "2016-10", "delivered_orders": 265, "late_orders": 2, "late_pct": 0.75, "median_delivery_days": 17.94, "median_handling_days": 8.87, "median_transit_days": 3.2, "median_buffer_days": 39.0, "mean_review_score": 4.01}, {"purchase_month": "2016-12", "delivered_orders": 1, "late_orders": 0, "late_pct": 0.0, "median_delivery_days": 4.69, "median_handling_days": 3.28, "median_transit_days": 1.4, "median_buffer_days": 22.0, "mean_review_score": 5.0}, {"purchase_month": "2017-01", "delivered_orders": 750, "late_orders": 22, "late_pct": 2.93, "median_delivery_days": 10.73, "median_handling_days": 1.78, "median_transit_days": 7.14, "median_buffer_days": 29.0, "mean_review_score": 4.2}, {"purchase_month": "2017-02", "delivered_orders": 1653, "late_orders": 49, "late_pct": 2.96, "median_delivery_days": 10.97, "median_handling_days": 1.87, "median_transit_days": 7.31, "median_buffer_days": 20.0, "mean_review_score": 4.2}, {"purchase_month": "2017-03", "delivered_orders": 2546, "late_orders": 116, "late_pct": 4.56, "median_delivery_days": 10.13, "median_handling_days": 1.81, "median_transit_days": 7.04, "median_buffer_days": 14.0, "mean_review_score": 4.19}, {"purchase_month": "2017-04", "delivered_orders": 2303, "late_orders": 151, "late_pct": 6.56, "median_delivery_days": 12.75, "median_handling_days": 1.97, "median_transit_days": 8.9, "median_buffer_days": 14.0, "mean_review_score": 4.14}, {"purchase_month": "2017-05", "delivered_orders": 3545, "late_orders": 106, "late_pct": 2.99, "median_delivery_days": 9.79, "median_handling_days": 1.59, "median_transit_days": 7.03, "median_buffer_days": 14.0, "mean_review_score": 4.24}, {"purchase_month": "2017-06", "delivered_orders": 3135, "late_orders": 95, "late_pct": 3.03, "median_delivery_days": 10.8, "median_handling_days": 1.87, "median_transit_days": 7.43, "median_buffer_days": 13.0, "mean_review_score": 4.22}, {"purchase_month": "2017-07", "delivered_orders": 3872, "late_orders": 108, "late_pct": 2.79, "median_delivery_days": 10.16, "median_handling_days": 1.93, "median_transit_days": 7.06, "median_buffer_days": 13.0, "mean_review_score": 4.26}, {"purchase_month": "2017-08", "delivered_orders": 4193, "late_orders": 122, "late_pct": 2.91, "median_delivery_days": 9.77, "median_handling_days": 1.87, "median_transit_days": 6.95, "median_buffer_days": 13.0, "mean_review_score": 4.31}, {"purchase_month": "2017-09", "delivered_orders": 4150, "late_orders": 182, "late_pct": 4.39, "median_delivery_days": 10.31, "median_handling_days": 1.99, "median_transit_days": 7.09, "median_buffer_days": 12.0, "mean_review_score": 4.27}, {"purchase_month": "2017-10", "delivered_orders": 4478, "late_orders": 187, "late_pct": 4.18, "median_delivery_days": 10.26, "median_handling_days": 1.96, "median_transit_days": 7.05, "median_buffer_days": 12.0, "mean_review_score": 4.21}, {"purchase_month": "2017-11", "delivered_orders": 7288, "late_orders": 904, "late_pct": 12.4, "median_delivery_days": 12.7, "median_handling_days": 2.74, "median_transit_days": 8.76, "median_buffer_days": 10.0, "mean_review_score": 3.99}, {"purchase_month": "2017-12", "delivered_orders": 5513, "late_orders": 411, "late_pct": 7.46, "median_delivery_days": 13.14, "median_handling_days": 2.15, "median_transit_days": 9.09, "median_buffer_days": 14.0, "mean_review_score": 4.09}, {"purchase_month": "2018-01", "delivered_orders": 7069, "late_orders": 403, "late_pct": 5.7, "median_delivery_days": 11.83, "median_handling_days": 2.1, "median_transit_days": 8.04, "median_buffer_days": 14.0, "mean_review_score": 4.11}, {"purchase_month": "2018-02", "delivered_orders": 6555, "late_orders": 926, "late_pct": 14.13, "median_delivery_days": 14.26, "median_handling_days": 2.16, "median_transit_days": 11.02, "median_buffer_days": 10.0, "mean_review_score": 3.88}, {"purchase_month": "2018-03", "delivered_orders": 7003, "late_orders": 1328, "late_pct": 18.96, "median_delivery_days": 13.37, "median_handling_days": 2.06, "median_transit_days": 9.88, "median_buffer_days": 8.0, "mean_review_score": 3.81}, {"purchase_month": "2018-04", "delivered_orders": 6798, "late_orders": 306, "late_pct": 4.5, "median_delivery_days": 9.31, "median_handling_days": 1.38, "median_transit_days": 6.91, "median_buffer_days": 13.0, "mean_review_score": 4.21}, {"purchase_month": "2018-05", "delivered_orders": 6749, "late_orders": 443, "late_pct": 6.56, "median_delivery_days": 9.15, "median_handling_days": 1.29, "median_transit_days": 6.52, "median_buffer_days": 12.0, "mean_review_score": 4.24}, {"purchase_month": "2018-06", "delivered_orders": 6096, "late_orders": 71, "late_pct": 1.16, "median_delivery_days": 7.96, "median_handling_days": 1.17, "median_transit_days": 5.85, "median_buffer_days": 19.0, "mean_review_score": 4.31}, {"purchase_month": "2018-07", "delivered_orders": 6156, "late_orders": 208, "late_pct": 3.38, "median_delivery_days": 7.5, "median_handling_days": 1.08, "median_transit_days": 5.3, "median_buffer_days": 11.0, "mean_review_score": 4.32}, {"purchase_month": "2018-08", "delivered_orders": 6351, "late_orders": 393, "late_pct": 6.19, "median_delivery_days": 7.01, "median_handling_days": 1.16, "median_transit_days": 4.95, "median_buffer_days": 7.0, "mean_review_score": 4.31}], "routes": [{"seller_state": "SP", "customer_state": "AL", "route": "SP->AL", "delivered_orders": 255, "late_orders": 61, "late_pct": 23.92, "median_delivery_days": 22.97, "median_handling_days": 2.08, "median_transit_days": 19.03, "median_promise_days": 31.28, "median_buffer_days": 9.0, "mean_freight_brl": 36.63, "mean_freight_share_pct": 29.19, "excess_late_orders_vs_overall": 43.7}, {"seller_state": "MA", "customer_state": "SP", "route": "MA->SP", "delivered_orders": 123, "late_orders": 25, "late_pct": 20.33, "median_delivery_days": 13.47, "median_handling_days": 2.34, "median_transit_days": 9.01, "median_promise_days": 24.29, "median_buffer_days": 10.0, "mean_freight_brl": 33.87, "mean_freight_share_pct": 27.38, "excess_late_orders_vs_overall": 16.7}, {"seller_state": "SP", "customer_state": "MA", "route": "SP->MA", "delivered_orders": 491, "late_orders": 93, "late_pct": 18.94, "median_delivery_days": 19.57, "median_handling_days": 1.93, "median_transit_days": 16.33, "median_promise_days": 30.22, "median_buffer_days": 10.0, "mean_freight_brl": 42.82, "mean_freight_share_pct": 32.26, "excess_late_orders_vs_overall": 59.7}, {"seller_state": "SP", "customer_state": "PI", "route": "SP->PI", "delivered_orders": 329, "late_orders": 54, "late_pct": 16.41, "median_delivery_days": 16.77, "median_handling_days": 1.97, "median_transit_days": 13.78, "median_promise_days": 29.62, "median_buffer_days": 13.0, "mean_freight_brl": 41.41, "mean_freight_share_pct": 29.86, "excess_late_orders_vs_overall": 31.7}, {"seller_state": "SP", "customer_state": "SE", "route": "SP->SE", "delivered_orders": 208, "late_orders": 34, "late_pct": 16.35, "median_delivery_days": 17.83, "median_handling_days": 1.82, "median_transit_days": 13.99, "median_promise_days": 29.32, "median_buffer_days": 12.0, "mean_freight_brl": 43.64, "mean_freight_share_pct": 29.55, "excess_late_orders_vs_overall": 19.9}, {"seller_state": "PR", "customer_state": "BA", "route": "PR->BA", "delivered_orders": 143, "late_orders": 21, "late_pct": 14.69, "median_delivery_days": 18.25, "median_handling_days": 2.05, "median_transit_days": 14.65, "median_promise_days": 30.19, "median_buffer_days": 13.0, "mean_freight_brl": 51.08, "mean_freight_share_pct": 25.3, "excess_late_orders_vs_overall": 11.3}, {"seller_state": "SP", "customer_state": "RJ", "route": "SP->RJ", "delivered_orders": 8158, "late_orders": 1152, "late_pct": 14.12, "median_delivery_days": 12.84, "median_handling_days": 1.94, "median_transit_days": 9.1, "median_promise_days": 24.41, "median_buffer_days": 13.0, "mean_freight_brl": 23.51, "mean_freight_share_pct": 22.22, "excess_late_orders_vs_overall": 599.5}, {"seller_state": "SP", "customer_state": "CE", "route": "SP->CE", "delivered_orders": 969, "late_orders": 133, "late_pct": 13.73, "median_delivery_days": 18.36, "median_handling_days": 1.92, "median_transit_days": 14.96, "median_promise_days": 31.27, "median_buffer_days": 13.0, "mean_freight_brl": 34.85, "mean_freight_share_pct": 26.86, "excess_late_orders_vs_overall": 67.4}, {"seller_state": "SP", "customer_state": "BA", "route": "SP->BA", "delivered_orders": 2307, "late_orders": 297, "late_pct": 12.87, "median_delivery_days": 17.69, "median_handling_days": 1.87, "median_transit_days": 14.09, "median_promise_days": 29.3, "median_buffer_days": 12.0, "mean_freight_brl": 27.66, "mean_freight_share_pct": 25.02, "excess_late_orders_vs_overall": 140.7}, {"seller_state": "SP", "customer_state": "MS", "route": "SP->MS", "delivered_orders": 477, "late_orders": 59, "late_pct": 12.37, "median_delivery_days": 14.03, "median_handling_days": 1.92, "median_transit_days": 11.01, "median_promise_days": 25.43, "median_buffer_days": 12.0, "mean_freight_brl": 25.34, "mean_freight_share_pct": 23.3, "excess_late_orders_vs_overall": 26.7}, {"seller_state": "SP", "customer_state": "ES", "route": "SP->ES", "delivered_orders": 1461, "late_orders": 180, "late_pct": 12.32, "median_delivery_days": 13.59, "median_handling_days": 1.98, "median_transit_days": 9.93, "median_promise_days": 24.12, "median_buffer_days": 11.0, "mean_freight_brl": 22.8, "mean_freight_share_pct": 22.72, "excess_late_orders_vs_overall": 81.0}, {"seller_state": "PR", "customer_state": "RJ", "route": "PR->RJ", "delivered_orders": 963, "late_orders": 117, "late_pct": 12.15, "median_delivery_days": 14.1, "median_handling_days": 1.82, "median_transit_days": 10.09, "median_promise_days": 28.11, "median_buffer_days": 14.0, "mean_freight_brl": 25.83, "mean_freight_share_pct": 21.41, "excess_late_orders_vs_overall": 51.8}, {"seller_state": "SP", "customer_state": "PA", "route": "SP->PA", "delivered_orders": 681, "late_orders": 82, "late_pct": 12.04, "median_delivery_days": 20.89, "median_handling_days": 1.91, "median_transit_days": 16.96, "median_promise_days": 35.38, "median_buffer_days": 16.0, "mean_freight_brl": 35.64, "mean_freight_share_pct": 27.68, "excess_late_orders_vs_overall": 35.9}, {"seller_state": "RJ", "customer_state": "BA", "route": "RJ->BA", "delivered_orders": 135, "late_orders": 15, "late_pct": 11.11, "median_delivery_days": 14.23, "median_handling_days": 1.69, "median_transit_days": 11.05, "median_promise_days": 26.36, "median_buffer_days": 12.0, "mean_freight_brl": 30.7, "mean_freight_share_pct": 21.4, "excess_late_orders_vs_overall": 5.9}, {"seller_state": "SP", "customer_state": "TO", "route": "SP->TO", "delivered_orders": 198, "late_orders": 21, "late_pct": 10.61, "median_delivery_days": 15.88, "median_handling_days": 1.96, "median_transit_days": 13.1, "median_promise_days": 28.35, "median_buffer_days": 13.0, "mean_freight_brl": 42.95, "mean_freight_share_pct": 29.06, "excess_late_orders_vs_overall": 7.6}, {"seller_state": "SP", "customer_state": "PB", "route": "SP->PB", "delivered_orders": 336, "late_orders": 35, "late_pct": 10.42, "median_delivery_days": 18.78, "median_handling_days": 1.99, "median_transit_days": 14.26, "median_promise_days": 32.7, "median_buffer_days": 14.0, "mean_freight_brl": 49.86, "mean_freight_share_pct": 29.37, "excess_late_orders_vs_overall": 12.2}, {"seller_state": "SP", "customer_state": "RN", "route": "SP->RN", "delivered_orders": 332, "late_orders": 33, "late_pct": 9.94, "median_delivery_days": 17.77, "median_handling_days": 1.94, "median_transit_days": 13.93, "median_promise_days": 32.37, "median_buffer_days": 14.0, "mean_freight_brl": 41.21, "mean_freight_share_pct": 29.42, "excess_late_orders_vs_overall": 10.5}, {"seller_state": "MG", "customer_state": "BA", "route": "MG->BA", "delivered_orders": 366, "late_orders": 36, "late_pct": 9.84, "median_delivery_days": 14.99, "median_handling_days": 1.69, "median_transit_days": 12.25, "median_promise_days": 27.63, "median_buffer_days": 13.0, "mean_freight_brl": 29.87, "mean_freight_share_pct": 25.54, "excess_late_orders_vs_overall": 11.2}, {"seller_state": "SP", "customer_state": "PE", "route": "SP->PE", "delivered_orders": 1133, "late_orders": 111, "late_pct": 9.8, "median_delivery_days": 15.95, "median_handling_days": 1.88, "median_transit_days": 13.08, "median_promise_days": 31.56, "median_buffer_days": 15.0, "mean_freight_brl": 34.06, "mean_freight_share_pct": 27.25, "excess_late_orders_vs_overall": 34.3}, {"seller_state": "RJ", "customer_state": "SC", "route": "RJ->SC", "delivered_orders": 113, "late_orders": 11, "late_pct": 9.73, "median_delivery_days": 12.07, "median_handling_days": 2.0, "median_transit_days": 9.03, "median_promise_days": 26.12, "median_buffer_days": 15.0, "mean_freight_brl": 26.8, "mean_freight_share_pct": 19.18, "excess_late_orders_vs_overall": 3.3}, {"seller_state": "SP", "customer_state": "SC", "route": "SP->SC", "delivered_orders": 2327, "late_orders": 222, "late_pct": 9.54, "median_delivery_days": 13.86, "median_handling_days": 1.82, "median_transit_days": 10.19, "median_promise_days": 25.27, "median_buffer_days": 12.0, "mean_freight_brl": 24.25, "mean_freight_share_pct": 22.99, "excess_late_orders_vs_overall": 64.4}, {"seller_state": "SC", "customer_state": "RJ", "route": "SC->RJ", "delivered_orders": 470, "late_orders": 43, "late_pct": 9.15, "median_delivery_days": 13.04, "median_handling_days": 1.78, "median_transit_days": 10.01, "median_promise_days": 26.91, "median_buffer_days": 14.0, "mean_freight_brl": 29.21, "mean_freight_share_pct": 21.36, "excess_late_orders_vs_overall": 11.2}, {"seller_state": "RJ", "customer_state": "RS", "route": "RJ->RS", "delivered_orders": 198, "late_orders": 17, "late_pct": 8.59, "median_delivery_days": 13.83, "median_handling_days": 1.77, "median_transit_days": 11.0, "median_promise_days": 25.47, "median_buffer_days": 12.0, "mean_freight_brl": 24.02, "mean_freight_share_pct": 19.38, "excess_late_orders_vs_overall": 3.6}, {"seller_state": "RJ", "customer_state": "PR", "route": "RJ->PR", "delivered_orders": 202, "late_orders": 17, "late_pct": 8.42, "median_delivery_days": 10.98, "median_handling_days": 1.6, "median_transit_days": 8.11, "median_promise_days": 25.46, "median_buffer_days": 15.0, "mean_freight_brl": 22.5, "mean_freight_share_pct": 18.73, "excess_late_orders_vs_overall": 3.3}, {"seller_state": "MG", "customer_state": "RJ", "route": "MG->RJ", "delivered_orders": 1134, "late_orders": 94, "late_pct": 8.29, "median_delivery_days": 11.41, "median_handling_days": 1.57, "median_transit_days": 8.16, "median_promise_days": 24.37, "median_buffer_days": 13.0, "mean_freight_brl": 27.53, "mean_freight_share_pct": 22.68, "excess_late_orders_vs_overall": 17.2}, {"seller_state": "PR", "customer_state": "ES", "route": "PR->ES", "delivered_orders": 110, "late_orders": 9, "late_pct": 8.18, "median_delivery_days": 15.6, "median_handling_days": 2.23, "median_transit_days": 12.05, "median_promise_days": 29.33, "median_buffer_days": 14.0, "mean_freight_brl": 34.91, "mean_freight_share_pct": 25.91, "excess_late_orders_vs_overall": 1.5}, {"seller_state": "ES", "customer_state": "SP", "route": "ES->SP", "delivered_orders": 100, "late_orders": 8, "late_pct": 8.0, "median_delivery_days": 10.05, "median_handling_days": 1.27, "median_transit_days": 7.27, "median_promise_days": 23.13, "median_buffer_days": 14.0, "mean_freight_brl": 34.25, "mean_freight_share_pct": 24.03, "excess_late_orders_vs_overall": 1.2}, {"seller_state": "RJ", "customer_state": "SP", "route": "RJ->SP", "delivered_orders": 1320, "late_orders": 103, "late_pct": 7.8, "median_delivery_days": 9.46, "median_handling_days": 1.47, "median_transit_days": 6.95, "median_promise_days": 22.11, "median_buffer_days": 13.0, "mean_freight_brl": 21.21, "mean_freight_share_pct": 17.03, "excess_late_orders_vs_overall": 13.6}, {"seller_state": "SP", "customer_state": "GO", "route": "SP->GO", "delivered_orders": 1420, "late_orders": 106, "late_pct": 7.46, "median_delivery_days": 14.06, "median_handling_days": 1.78, "median_transit_days": 11.05, "median_promise_days": 26.65, "median_buffer_days": 13.0, "mean_freight_brl": 23.88, "mean_freight_share_pct": 22.77, "excess_late_orders_vs_overall": 9.8}, {"seller_state": "MG", "customer_state": "PE", "route": "MG->PE", "delivered_orders": 110, "late_orders": 8, "late_pct": 7.27, "median_delivery_days": 14.29, "median_handling_days": 1.8, "median_transit_days": 12.0, "median_promise_days": 30.21, "median_buffer_days": 16.0, "mean_freight_brl": 37.61, "mean_freight_share_pct": 31.54, "excess_late_orders_vs_overall": 0.5}, {"seller_state": "RS", "customer_state": "RJ", "route": "RS->RJ", "delivered_orders": 246, "late_orders": 17, "late_pct": 6.91, "median_delivery_days": 11.06, "median_handling_days": 1.79, "median_transit_days": 7.96, "median_promise_days": 28.24, "median_buffer_days": 15.5, "mean_freight_brl": 30.5, "mean_freight_share_pct": 19.95, "excess_late_orders_vs_overall": 0.3}, {"seller_state": "SP", "customer_state": "RS", "route": "SP->RS", "delivered_orders": 3596, "late_orders": 238, "late_pct": 6.62, "median_delivery_days": 13.89, "median_handling_days": 1.84, "median_transit_days": 10.74, "median_promise_days": 28.61, "median_buffer_days": 15.0, "mean_freight_brl": 23.71, "mean_freight_share_pct": 23.15, "excess_late_orders_vs_overall": -5.6}, {"seller_state": "SP", "customer_state": "DF", "route": "SP->DF", "delivered_orders": 1383, "late_orders": 89, "late_pct": 6.44, "median_delivery_days": 11.75, "median_handling_days": 1.9, "median_transit_days": 8.13, "median_promise_days": 23.54, "median_buffer_days": 12.0, "mean_freight_brl": 22.66, "mean_freight_share_pct": 22.69, "excess_late_orders_vs_overall": -4.7}, {"seller_state": "MG", "customer_state": "SC", "route": "MG->SC", "delivered_orders": 251, "late_orders": 16, "late_pct": 6.37, "median_delivery_days": 15.21, "median_handling_days": 1.81, "median_transit_days": 11.57, "median_promise_days": 28.24, "median_buffer_days": 13.0, "mean_freight_brl": 32.48, "mean_freight_share_pct": 25.29, "excess_late_orders_vs_overall": -1.0}, {"seller_state": "RJ", "customer_state": "MG", "route": "RJ->MG", "delivered_orders": 551, "late_orders": 33, "late_pct": 5.99, "median_delivery_days": 10.15, "median_handling_days": 1.64, "median_transit_days": 7.34, "median_promise_days": 24.04, "median_buffer_days": 14.0, "mean_freight_brl": 20.54, "mean_freight_share_pct": 16.98, "excess_late_orders_vs_overall": -4.3}, {"seller_state": "SP", "customer_state": "MT", "route": "SP->MT", "delivered_orders": 653, "late_orders": 39, "late_pct": 5.97, "median_delivery_days": 15.63, "median_handling_days": 1.8, "median_transit_days": 12.99, "median_promise_days": 31.06, "median_buffer_days": 15.0, "mean_freight_brl": 29.72, "mean_freight_share_pct": 24.45, "excess_late_orders_vs_overall": -5.2}, {"seller_state": "RJ", "customer_state": "GO", "route": "RJ->GO", "delivered_orders": 109, "late_orders": 6, "late_pct": 5.5, "median_delivery_days": 13.46, "median_handling_days": 1.73, "median_transit_days": 10.9, "median_promise_days": 28.13, "median_buffer_days": 15.0, "mean_freight_brl": 24.17, "mean_freight_share_pct": 18.58, "excess_late_orders_vs_overall": -1.4}, {"seller_state": "PR", "customer_state": "SC", "route": "PR->SC", "delivered_orders": 390, "late_orders": 21, "late_pct": 5.38, "median_delivery_days": 11.53, "median_handling_days": 1.9, "median_transit_days": 8.14, "median_promise_days": 24.4, "median_buffer_days": 13.0, "mean_freight_brl": 23.27, "mean_freight_share_pct": 19.68, "excess_late_orders_vs_overall": -5.4}, {"seller_state": "SP", "customer_state": "MG", "route": "SP->MG", "delivered_orders": 7440, "late_orders": 393, "late_pct": 5.28, "median_delivery_days": 10.8, "median_handling_days": 1.87, "median_transit_days": 7.33, "median_promise_days": 23.42, "median_buffer_days": 13.0, "mean_freight_brl": 23.3, "mean_freight_share_pct": 22.72, "excess_late_orders_vs_overall": -110.9}, {"seller_state": "RS", "customer_state": "PR", "route": "RS->PR", "delivered_orders": 138, "late_orders": 7, "late_pct": 5.07, "median_delivery_days": 8.34, "median_handling_days": 2.02, "median_transit_days": 5.87, "median_promise_days": 22.47, "median_buffer_days": 14.0, "mean_freight_brl": 21.91, "mean_freight_share_pct": 19.82, "excess_late_orders_vs_overall": -2.3}, {"seller_state": "SC", "customer_state": "RS", "route": "SC->RS", "delivered_orders": 293, "late_orders": 14, "late_pct": 4.78, "median_delivery_days": 11.22, "median_handling_days": 1.87, "median_transit_days": 8.03, "median_promise_days": 23.47, "median_buffer_days": 13.0, "mean_freight_brl": 25.31, "mean_freight_share_pct": 20.11, "excess_late_orders_vs_overall": -5.8}, {"seller_state": "RJ", "customer_state": "RJ", "route": "RJ->RJ", "delivered_orders": 956, "late_orders": 45, "late_pct": 4.71, "median_delivery_days": 5.16, "median_handling_days": 1.7, "median_transit_days": 2.23, "median_promise_days": 17.51, "median_buffer_days": 12.0, "mean_freight_brl": 14.23, "mean_freight_share_pct": 13.07, "excess_late_orders_vs_overall": -19.8}, {"seller_state": "MG", "customer_state": "ES", "route": "MG->ES", "delivered_orders": 171, "late_orders": 8, "late_pct": 4.68, "median_delivery_days": 13.25, "median_handling_days": 1.82, "median_transit_days": 9.5, "median_promise_days": 26.36, "median_buffer_days": 13.0, "mean_freight_brl": 28.9, "mean_freight_share_pct": 25.02, "excess_late_orders_vs_overall": -3.6}, {"seller_state": "SP", "customer_state": "SP", "route": "SP->SP", "delivered_orders": 30735, "late_orders": 1428, "late_pct": 4.65, "median_delivery_days": 6.55, "median_handling_days": 1.78, "median_transit_days": 3.55, "median_promise_days": 17.11, "median_buffer_days": 10.0, "mean_freight_brl": 15.21, "mean_freight_share_pct": 17.67, "excess_late_orders_vs_overall": -653.7}, {"seller_state": "SP", "customer_state": "PR", "route": "SP->PR", "delivered_orders": 3119, "late_orders": 138, "late_pct": 4.42, "median_delivery_days": 11.1, "median_handling_days": 1.87, "median_transit_days": 7.74, "median_promise_days": 24.27, "median_buffer_days": 14.0, "mean_freight_brl": 23.61, "mean_freight_share_pct": 23.36, "excess_late_orders_vs_overall": -73.3}, {"seller_state": "MG", "customer_state": "RS", "route": "MG->RS", "delivered_orders": 278, "late_orders": 12, "late_pct": 4.32, "median_delivery_days": 15.74, "median_handling_days": 1.79, "median_transit_days": 12.55, "median_promise_days": 32.12, "median_buffer_days": 16.0, "mean_freight_brl": 36.29, "mean_freight_share_pct": 29.45, "excess_late_orders_vs_overall": -6.8}, {"seller_state": "SC", "customer_state": "SC", "route": "SC->SC", "delivered_orders": 255, "late_orders": 11, "late_pct": 4.31, "median_delivery_days": 6.85, "median_handling_days": 1.81, "median_transit_days": 4.21, "median_promise_days": 19.24, "median_buffer_days": 12.0, "mean_freight_brl": 19.96, "mean_freight_share_pct": 16.46, "excess_late_orders_vs_overall": -6.3}, {"seller_state": "PR", "customer_state": "RS", "route": "PR->RS", "delivered_orders": 576, "late_orders": 24, "late_pct": 4.17, "median_delivery_days": 12.1, "median_handling_days": 1.88, "median_transit_days": 8.33, "median_promise_days": 25.5, "median_buffer_days": 14.0, "mean_freight_brl": 24.88, "mean_freight_share_pct": 21.33, "excess_late_orders_vs_overall": -15.0}, {"seller_state": "PR", "customer_state": "MG", "route": "PR->MG", "delivered_orders": 817, "late_orders": 32, "late_pct": 3.92, "median_delivery_days": 12.18, "median_handling_days": 1.94, "median_transit_days": 8.66, "median_promise_days": 28.05, "median_buffer_days": 16.0, "mean_freight_brl": 26.4, "mean_freight_share_pct": 20.7, "excess_late_orders_vs_overall": -23.3}, {"seller_state": "SC", "customer_state": "SP", "route": "SC->SP", "delivered_orders": 1305, "late_orders": 48, "late_pct": 3.68, "median_delivery_days": 10.3, "median_handling_days": 1.53, "median_transit_days": 7.28, "median_promise_days": 25.2, "median_buffer_days": 15.0, "mean_freight_brl": 24.96, "mean_freight_share_pct": 20.26, "excess_late_orders_vs_overall": -40.4}, {"seller_state": "BA", "customer_state": "SP", "route": "BA->SP", "delivered_orders": 137, "late_orders": 5, "late_pct": 3.65, "median_delivery_days": 9.89, "median_handling_days": 2.15, "median_transit_days": 7.0, "median_promise_days": 22.3, "median_buffer_days": 13.0, "mean_freight_brl": 37.63, "mean_freight_share_pct": 11.75, "excess_late_orders_vs_overall": -4.3}, {"seller_state": "MG", "customer_state": "SP", "route": "MG->SP", "delivered_orders": 2546, "late_orders": 91, "late_pct": 3.57, "median_delivery_days": 9.22, "median_handling_days": 1.65, "median_transit_days": 6.44, "median_promise_days": 22.45, "median_buffer_days": 14.0, "mean_freight_brl": 24.36, "mean_freight_share_pct": 22.1, "excess_late_orders_vs_overall": -81.4}, {"seller_state": "SC", "customer_state": "MG", "route": "SC->MG", "delivered_orders": 428, "late_orders": 15, "late_pct": 3.5, "median_delivery_days": 13.05, "median_handling_days": 1.72, "median_transit_days": 9.78, "median_promise_days": 29.05, "median_buffer_days": 16.0, "mean_freight_brl": 31.76, "mean_freight_share_pct": 21.65, "excess_late_orders_vs_overall": -14.0}, {"seller_state": "MG", "customer_state": "DF", "route": "MG->DF", "delivered_orders": 186, "late_orders": 6, "late_pct": 3.23, "median_delivery_days": 10.83, "median_handling_days": 1.75, "median_transit_days": 7.81, "median_promise_days": 23.33, "median_buffer_days": 13.0, "mean_freight_brl": 25.19, "mean_freight_share_pct": 22.93, "excess_late_orders_vs_overall": -6.6}, {"seller_state": "PR", "customer_state": "SP", "route": "PR->SP", "delivered_orders": 2924, "late_orders": 90, "late_pct": 3.08, "median_delivery_days": 9.5, "median_handling_days": 1.9, "median_transit_days": 6.36, "median_promise_days": 24.6, "median_buffer_days": 15.0, "mean_freight_brl": 22.0, "mean_freight_share_pct": 18.49, "excess_late_orders_vs_overall": -108.0}, {"seller_state": "SP", "customer_state": "RO", "route": "SP->RO", "delivered_orders": 169, "late_orders": 5, "late_pct": 2.96, "median_delivery_days": 18.02, "median_handling_days": 1.58, "median_transit_days": 15.0, "median_promise_days": 37.5, "median_buffer_days": 21.0, "mean_freight_brl": 46.79, "mean_freight_share_pct": 32.79, "excess_late_orders_vs_overall": -6.4}, {"seller_state": "RS", "customer_state": "RS", "route": "RS->RS", "delivered_orders": 288, "late_orders": 8, "late_pct": 2.78, "median_delivery_days": 5.94, "median_handling_days": 1.97, "median_transit_days": 3.04, "median_promise_days": 18.22, "median_buffer_days": 11.0, "mean_freight_brl": 17.96, "mean_freight_share_pct": 13.86, "excess_late_orders_vs_overall": -11.5}, {"seller_state": "MG", "customer_state": "GO", "route": "MG->GO", "delivered_orders": 150, "late_orders": 4, "late_pct": 2.67, "median_delivery_days": 12.57, "median_handling_days": 1.48, "median_transit_days": 10.27, "median_promise_days": 25.69, "median_buffer_days": 13.0, "mean_freight_brl": 32.8, "mean_freight_share_pct": 24.82, "excess_late_orders_vs_overall": -6.2}, {"seller_state": "PR", "customer_state": "DF", "route": "PR->DF", "delivered_orders": 150, "late_orders": 4, "late_pct": 2.67, "median_delivery_days": 11.94, "median_handling_days": 1.64, "median_transit_days": 8.72, "median_promise_days": 26.27, "median_buffer_days": 14.0, "mean_freight_brl": 33.5, "mean_freight_share_pct": 23.72, "excess_late_orders_vs_overall": -6.2}, {"seller_state": "PR", "customer_state": "PR", "route": "PR->PR", "delivered_orders": 714, "late_orders": 19, "late_pct": 2.66, "median_delivery_days": 7.25, "median_handling_days": 1.83, "median_transit_days": 4.25, "median_promise_days": 19.21, "median_buffer_days": 12.0, "mean_freight_brl": 18.01, "mean_freight_share_pct": 18.45, "excess_late_orders_vs_overall": -29.4}, {"seller_state": "MG", "customer_state": "MG", "route": "MG->MG", "delivered_orders": 1525, "late_orders": 38, "late_pct": 2.49, "median_delivery_days": 7.3, "median_handling_days": 1.64, "median_transit_days": 4.89, "median_promise_days": 19.39, "median_buffer_days": 12.0, "mean_freight_brl": 18.72, "mean_freight_share_pct": 18.49, "excess_late_orders_vs_overall": -65.3}, {"seller_state": "SC", "customer_state": "PR", "route": "SC->PR", "delivered_orders": 285, "late_orders": 7, "late_pct": 2.46, "median_delivery_days": 9.72, "median_handling_days": 1.69, "median_transit_days": 7.17, "median_promise_days": 23.63, "median_buffer_days": 14.0, "mean_freight_brl": 24.87, "mean_freight_share_pct": 20.07, "excess_late_orders_vs_overall": -12.3}, {"seller_state": "DF", "customer_state": "SP", "route": "DF->SP", "delivered_orders": 308, "late_orders": 7, "late_pct": 2.27, "median_delivery_days": 9.33, "median_handling_days": 1.72, "median_transit_days": 6.78, "median_promise_days": 22.86, "median_buffer_days": 13.0, "mean_freight_brl": 20.89, "mean_freight_share_pct": 22.36, "excess_late_orders_vs_overall": -13.9}, {"seller_state": "PE", "customer_state": "SP", "route": "PE->SP", "delivered_orders": 104, "late_orders": 2, "late_pct": 1.92, "median_delivery_days": 10.17, "median_handling_days": 1.28, "median_transit_days": 8.01, "median_promise_days": 22.52, "median_buffer_days": 13.0, "mean_freight_brl": 31.33, "mean_freight_share_pct": 16.3, "excess_late_orders_vs_overall": -5.0}, {"seller_state": "RS", "customer_state": "MG", "route": "RS->MG", "delivered_orders": 187, "late_orders": 3, "late_pct": 1.6, "median_delivery_days": 11.05, "median_handling_days": 1.83, "median_transit_days": 7.7, "median_promise_days": 30.33, "median_buffer_days": 20.0, "mean_freight_brl": 34.12, "mean_freight_share_pct": 20.52, "excess_late_orders_vs_overall": -9.7}, {"seller_state": "GO", "customer_state": "SP", "route": "GO->SP", "delivered_orders": 126, "late_orders": 2, "late_pct": 1.59, "median_delivery_days": 10.06, "median_handling_days": 1.63, "median_transit_days": 6.73, "median_promise_days": 24.48, "median_buffer_days": 14.0, "mean_freight_brl": 28.61, "mean_freight_share_pct": 24.61, "excess_late_orders_vs_overall": -6.5}, {"seller_state": "RS", "customer_state": "SP", "route": "RS->SP", "delivered_orders": 667, "late_orders": 8, "late_pct": 1.2, "median_delivery_days": 8.46, "median_handling_days": 1.91, "median_transit_days": 6.02, "median_promise_days": 27.48, "median_buffer_days": 19.0, "mean_freight_brl": 26.47, "mean_freight_share_pct": 19.88, "excess_late_orders_vs_overall": -37.2}, {"seller_state": "MG", "customer_state": "PR", "route": "MG->PR", "delivered_orders": 363, "late_orders": 4, "late_pct": 1.1, "median_delivery_days": 11.8, "median_handling_days": 1.71, "median_transit_days": 8.4, "median_promise_days": 26.35, "median_buffer_days": 15.0, "mean_freight_brl": 28.69, "mean_freight_share_pct": 24.47, "excess_late_orders_vs_overall": -20.6}, {"seller_state": "DF", "customer_state": "MG", "route": "DF->MG", "delivered_orders": 102, "late_orders": 1, "late_pct": 0.98, "median_delivery_days": 8.25, "median_handling_days": 1.24, "median_transit_days": 6.11, "median_promise_days": 24.6, "median_buffer_days": 16.0, "mean_freight_brl": 19.37, "mean_freight_share_pct": 20.93, "excess_late_orders_vs_overall": -5.9}, {"seller_state": "RS", "customer_state": "SC", "route": "RS->SC", "delivered_orders": 116, "late_orders": 0, "late_pct": 0.0, "median_delivery_days": 7.92, "median_handling_days": 2.06, "median_transit_days": 5.91, "median_promise_days": 22.54, "median_buffer_days": 14.0, "mean_freight_brl": 22.77, "mean_freight_share_pct": 18.78, "excess_late_orders_vs_overall": -7.9}], "categories": [{"category_en": "furniture_mattress_and_upholstery", "items": 37, "orders": 37, "late_item_pct": 13.51, "median_delivery_days": 9.49, "mean_price_brl": 116.85, "mean_freight_brl": 42.74, "mean_freight_share_pct": 29.89}, {"category_en": "home_comfort_2", "items": 30, "orders": 24, "late_item_pct": 13.33, "median_delivery_days": 11.47, "mean_price_brl": 25.34, "mean_freight_brl": 13.68, "mean_freight_share_pct": 45.86}, {"category_en": "audio", "items": 362, "orders": 348, "late_item_pct": 11.6, "median_delivery_days": 10.66, "mean_price_brl": 139.7, "mean_freight_brl": 15.7, "mean_freight_share_pct": 20.78}, {"category_en": "christmas_supplies", "items": 150, "orders": 125, "late_item_pct": 10.0, "median_delivery_days": 13.03, "mean_price_brl": 58.25, "mean_freight_brl": 21.27, "mean_freight_share_pct": 33.69}, {"category_en": "fashion_underwear_beach", "items": 127, "orders": 117, "late_item_pct": 9.45, "median_delivery_days": 10.69, "mean_price_brl": 73.28, "mean_freight_brl": 14.6, "mean_freight_share_pct": 24.09}, {"category_en": "home_confort", "items": 429, "orders": 392, "late_item_pct": 9.32, "median_delivery_days": 11.14, "mean_price_brl": 135.22, "mean_freight_brl": 19.65, "mean_freight_share_pct": 16.01}, {"category_en": "books_technical", "items": 263, "orders": 256, "late_item_pct": 7.98, "median_delivery_days": 8.98, "mean_price_brl": 71.11, "mean_freight_brl": 15.97, "mean_freight_share_pct": 23.55}, {"category_en": "office_furniture", "items": 1668, "orders": 1254, "late_item_pct": 7.97, "median_delivery_days": 19.02, "mean_price_brl": 160.76, "mean_freight_brl": 40.2, "mean_freight_share_pct": 20.47}, {"category_en": "baby", "items": 2982, "orders": 2809, "late_item_pct": 7.68, "median_delivery_days": 10.02, "mean_price_brl": 134.28, "mean_freight_brl": 22.24, "mean_freight_share_pct": 20.51}, {"category_en": "electronics", "items": 2729, "orders": 2517, "late_item_pct": 7.59, "median_delivery_days": 11.0, "mean_price_brl": 56.81, "mean_freight_brl": 16.74, "mean_freight_share_pct": 35.85}, {"category_en": "health_beauty", "items": 9465, "orders": 8647, "late_item_pct": 7.56, "median_delivery_days": 9.5, "mean_price_brl": 130.28, "mean_freight_brl": 18.91, "mean_freight_share_pct": 19.91}, {"category_en": "unknown / not translated", "items": 1559, "orders": 1412, "late_item_pct": 7.44, "median_delivery_days": 10.56, "mean_price_brl": 112.87, "mean_freight_brl": 17.57, "mean_freight_share_pct": 21.27}, {"category_en": "musical_instruments", "items": 651, "orders": 611, "late_item_pct": 7.37, "median_delivery_days": 10.38, "mean_price_brl": 283.13, "mean_freight_brl": 27.45, "mean_freight_share_pct": 17.36}, {"category_en": "construction_tools_lights", "items": 301, "orders": 242, "late_item_pct": 7.31, "median_delivery_days": 8.2, "mean_price_brl": 132.75, "mean_freight_brl": 24.88, "mean_freight_share_pct": 19.1}, {"category_en": "watches_gifts", "items": 5857, "orders": 5493, "late_item_pct": 7.21, "median_delivery_days": 10.28, "mean_price_brl": 199.06, "mean_freight_brl": 16.75, "mean_freight_share_pct": 13.17}, {"category_en": "furniture_living_room", "items": 495, "orders": 414, "late_item_pct": 7.07, "median_delivery_days": 11.92, "mean_price_brl": 136.06, "mean_freight_brl": 35.75, "mean_freight_share_pct": 23.29}, {"category_en": "auto", "items": 4139, "orders": 3809, "late_item_pct": 7.03, "median_delivery_days": 9.78, "mean_price_brl": 139.85, "mean_freight_brl": 21.86, "mean_freight_share_pct": 21.48}, {"category_en": "bed_bath_table", "items": 10953, "orders": 9272, "late_item_pct": 7.03, "median_delivery_days": 10.39, "mean_price_brl": 93.44, "mean_freight_brl": 18.42, "mean_freight_share_pct": 20.3}, {"category_en": "furniture_decor", "items": 8160, "orders": 6307, "late_item_pct": 7.03, "median_delivery_days": 10.76, "mean_price_brl": 87.25, "mean_freight_brl": 20.64, "mean_freight_share_pct": 23.24}, {"category_en": "food", "items": 499, "orders": 441, "late_item_pct": 7.01, "median_delivery_days": 7.01, "mean_price_brl": 57.58, "mean_freight_brl": 14.16, "mean_freight_share_pct": 23.69}, {"category_en": "telephony", "items": 4430, "orders": 4093, "late_item_pct": 6.95, "median_delivery_days": 10.8, "mean_price_brl": 69.95, "mean_freight_brl": 15.65, "mean_freight_share_pct": 30.09}, {"category_en": "furniture_bedroom", "items": 103, "orders": 90, "late_item_pct": 6.8, "median_delivery_days": 11.06, "mean_price_brl": 184.97, "mean_freight_brl": 42.01, "mean_freight_share_pct": 22.67}, {"category_en": "stationery", "items": 2466, "orders": 2264, "late_item_pct": 6.77, "median_delivery_days": 10.16, "mean_price_brl": 90.75, "mean_freight_brl": 18.57, "mean_freight_share_pct": 21.66}, {"category_en": "fashio_female_clothing", "items": 45, "orders": 36, "late_item_pct": 6.67, "median_delivery_days": 10.19, "mean_price_brl": 58.55, "mean_freight_brl": 12.97, "mean_freight_share_pct": 21.11}, {"category_en": "garden_tools", "items": 4268, "orders": 3448, "late_item_pct": 6.56, "median_delivery_days": 11.84, "mean_price_brl": 110.24, "mean_freight_brl": 22.65, "mean_freight_share_pct": 23.07}, {"category_en": "dvds_blu_ray", "items": 61, "orders": 56, "late_item_pct": 6.56, "median_delivery_days": 11.82, "mean_price_brl": 74.47, "mean_freight_brl": 20.12, "mean_freight_share_pct": 40.58}, {"category_en": "perfumery", "items": 3340, "orders": 3086, "late_item_pct": 6.5, "median_delivery_days": 9.27, "mean_price_brl": 116.81, "mean_freight_brl": 15.88, "mean_freight_share_pct": 18.3}, {"category_en": "computers_accessories", "items": 7643, "orders": 6529, "late_item_pct": 6.49, "median_delivery_days": 11.14, "mean_price_brl": 116.27, "mean_freight_brl": 18.84, "mean_freight_share_pct": 20.31}, {"category_en": "industry_commerce_and_business", "items": 264, "orders": 231, "late_item_pct": 6.44, "median_delivery_days": 8.39, "mean_price_brl": 144.58, "mean_freight_brl": 28.62, "mean_freight_share_pct": 20.69}, {"category_en": "toys", "items": 4029, "orders": 3803, "late_item_pct": 6.35, "median_delivery_days": 9.39, "mean_price_brl": 116.93, "mean_freight_brl": 18.8, "mean_freight_share_pct": 18.99}, {"category_en": "construction_tools_construction", "items": 916, "orders": 736, "late_item_pct": 6.33, "median_delivery_days": 8.86, "mean_price_brl": 155.14, "mean_freight_brl": 22.13, "mean_freight_share_pct": 20.41}, {"category_en": "sports_leisure", "items": 8430, "orders": 7529, "late_item_pct": 6.31, "median_delivery_days": 10.09, "mean_price_brl": 113.25, "mean_freight_brl": 19.38, "mean_freight_share_pct": 20.36}, {"category_en": "books_general_interest", "items": 536, "orders": 495, "late_item_pct": 6.16, "median_delivery_days": 9.65, "mean_price_brl": 84.43, "mean_freight_brl": 16.55, "mean_freight_share_pct": 23.6}, {"category_en": "art", "items": 197, "orders": 195, "late_item_pct": 6.09, "median_delivery_days": 9.6, "mean_price_brl": 120.09, "mean_freight_brl": 19.43, "mean_freight_share_pct": 19.7}, {"category_en": "home_appliances_2", "items": 231, "orders": 227, "late_item_pct": 6.06, "median_delivery_days": 11.03, "mean_price_brl": 467.33, "mean_freight_brl": 44.39, "mean_freight_share_pct": 14.9}, {"category_en": "tablets_printing_image", "items": 83, "orders": 79, "late_item_pct": 6.02, "median_delivery_days": 11.87, "mean_price_brl": 90.7, "mean_freight_brl": 14.77, "mean_freight_share_pct": 16.68}, {"category_en": "consoles_games", "items": 1089, "orders": 1018, "late_item_pct": 5.88, "median_delivery_days": 11.0, "mean_price_brl": 135.91, "mean_freight_brl": 17.53, "mean_freight_share_pct": 23.67}, {"category_en": "home_construction", "items": 596, "orders": 483, "late_item_pct": 5.87, "median_delivery_days": 11.15, "mean_price_brl": 136.59, "mean_freight_brl": 22.84, "mean_freight_share_pct": 18.96}, {"category_en": "cool_stuff", "items": 3718, "orders": 3559, "late_item_pct": 5.84, "median_delivery_days": 10.37, "mean_price_brl": 164.12, "mean_freight_brl": 21.91, "mean_freight_share_pct": 16.32}, {"category_en": "costruction_tools_tools", "items": 103, "orders": 97, "late_item_pct": 5.83, "median_delivery_days": 10.9, "mean_price_brl": 154.41, "mean_freight_brl": 19.71, "mean_freight_share_pct": 23.4}, {"category_en": "cine_photo", "items": 70, "orders": 63, "late_item_pct": 5.71, "median_delivery_days": 8.89, "mean_price_brl": 95.35, "mean_freight_brl": 17.54, "mean_freight_share_pct": 23.5}, {"category_en": "costruction_tools_garden", "items": 232, "orders": 190, "late_item_pct": 5.6, "median_delivery_days": 10.13, "mean_price_brl": 108.17, "mean_freight_brl": 22.36, "mean_freight_share_pct": 26.53}, {"category_en": "fashion_male_clothing", "items": 125, "orders": 106, "late_item_pct": 5.6, "median_delivery_days": 11.0, "mean_price_brl": 83.62, "mean_freight_brl": 16.5, "mean_freight_share_pct": 19.81}, {"category_en": "small_appliances_home_oven_and_coffee", "items": 73, "orders": 72, "late_item_pct": 5.48, "median_delivery_days": 7.73, "mean_price_brl": 638.21, "mean_freight_brl": 36.39, "mean_freight_share_pct": 12.3}, {"category_en": "fashion_bags_accessories", "items": 1985, "orders": 1820, "late_item_pct": 5.29, "median_delivery_days": 8.91, "mean_price_brl": 75.23, "mean_freight_brl": 15.39, "mean_freight_share_pct": 22.95}, {"category_en": "music", "items": 38, "orders": 38, "late_item_pct": 5.26, "median_delivery_days": 9.55, "mean_price_brl": 158.8, "mean_freight_brl": 18.17, "mean_freight_share_pct": 24.49}, {"category_en": "computers", "items": 199, "orders": 177, "late_item_pct": 5.03, "median_delivery_days": 11.0, "mean_price_brl": 1098.92, "mean_freight_brl": 48.57, "mean_freight_share_pct": 5.18}, {"category_en": "housewares", "items": 6795, "orders": 5743, "late_item_pct": 5.0, "median_delivery_days": 8.87, "mean_price_brl": 90.6, "mean_freight_brl": 21.01, "mean_freight_share_pct": 25.19}, {"category_en": "pet_shop", "items": 1924, "orders": 1688, "late_item_pct": 4.94, "median_delivery_days": 9.44, "mean_price_brl": 110.03, "mean_freight_brl": 20.23, "mean_freight_share_pct": 20.66}, {"category_en": "small_appliances", "items": 658, "orders": 609, "late_item_pct": 4.56, "median_delivery_days": 8.85, "mean_price_brl": 277.74, "mean_freight_brl": 23.33, "mean_freight_share_pct": 17.95}, {"category_en": "home_appliances", "items": 754, "orders": 747, "late_item_pct": 4.51, "median_delivery_days": 9.39, "mean_price_brl": 104.55, "mean_freight_brl": 19.19, "mean_freight_share_pct": 25.2}, {"category_en": "drinks", "items": 361, "orders": 287, "late_item_pct": 4.43, "median_delivery_days": 8.13, "mean_price_brl": 59.64, "mean_freight_brl": 15.07, "mean_freight_share_pct": 26.44}, {"category_en": "kitchen_dining_laundry_garden_furniture", "items": 274, "orders": 241, "late_item_pct": 4.38, "median_delivery_days": 9.28, "mean_price_brl": 166.18, "mean_freight_brl": 42.12, "mean_freight_share_pct": 24.15}, {"category_en": "fashion_shoes", "items": 257, "orders": 235, "late_item_pct": 4.28, "median_delivery_days": 13.99, "mean_price_brl": 89.5, "mean_freight_brl": 18.73, "mean_freight_share_pct": 21.38}, {"category_en": "luggage_accessories", "items": 1077, "orders": 1019, "late_item_pct": 4.18, "median_delivery_days": 8.91, "mean_price_brl": 128.79, "mean_freight_brl": 27.93, "mean_freight_share_pct": 19.56}, {"category_en": "arts_and_craftmanship", "items": 24, "orders": 23, "late_item_pct": 4.17, "median_delivery_days": 5.11, "mean_price_brl": 75.58, "mean_freight_brl": 15.42, "mean_freight_share_pct": 24.17}, {"category_en": "food_drink", "items": 269, "orders": 221, "late_item_pct": 4.09, "median_delivery_days": 8.6, "mean_price_brl": 55.55, "mean_freight_brl": 16.34, "mean_freight_share_pct": 30.12}, {"category_en": "signaling_and_security", "items": 197, "orders": 138, "late_item_pct": 4.06, "median_delivery_days": 8.8, "mean_price_brl": 108.2, "mean_freight_brl": 32.88, "mean_freight_share_pct": 28.64}, {"category_en": "fixed_telephony", "items": 255, "orders": 212, "late_item_pct": 3.92, "median_delivery_days": 11.38, "mean_price_brl": 216.92, "mean_freight_brl": 17.65, "mean_freight_share_pct": 23.51}, {"category_en": "air_conditioning", "items": 289, "orders": 246, "late_item_pct": 3.81, "median_delivery_days": 9.38, "mean_price_brl": 184.51, "mean_freight_brl": 22.6, "mean_freight_share_pct": 15.93}, {"category_en": "market_place", "items": 305, "orders": 274, "late_item_pct": 3.61, "median_delivery_days": 10.47, "mean_price_brl": 91.13, "mean_freight_brl": 17.44, "mean_freight_share_pct": 22.26}, {"category_en": "books_imported", "items": 57, "orders": 50, "late_item_pct": 3.51, "median_delivery_days": 6.37, "mean_price_brl": 77.52, "mean_freight_brl": 12.84, "mean_freight_share_pct": 18.37}, {"category_en": "fashion_sport", "items": 29, "orders": 26, "late_item_pct": 3.45, "median_delivery_days": 10.39, "mean_price_brl": 72.22, "mean_freight_brl": 19.41, "mean_freight_share_pct": 22.2}, {"category_en": "agro_industry_and_commerce", "items": 206, "orders": 177, "late_item_pct": 3.4, "median_delivery_days": 9.54, "mean_price_brl": 342.55, "mean_freight_brl": 27.37, "mean_freight_share_pct": 17.52}, {"category_en": "flowers", "items": 33, "orders": 29, "late_item_pct": 3.03, "median_delivery_days": 9.02, "mean_price_brl": 33.64, "mean_freight_brl": 14.81, "mean_freight_share_pct": 33.91}, {"category_en": "construction_tools_safety", "items": 183, "orders": 159, "late_item_pct": 2.73, "median_delivery_days": 9.36, "mean_price_brl": 211.88, "mean_freight_brl": 20.39, "mean_freight_share_pct": 16.6}, {"category_en": "fashion_childrens_clothes", "items": 7, "orders": 7, "late_item_pct": 0.0, "median_delivery_days": 6.44, "mean_price_brl": 74.28, "mean_freight_brl": 11.25, "mean_freight_share_pct": 14.71}, {"category_en": "diapers_and_hygiene", "items": 37, "orders": 25, "late_item_pct": 0.0, "median_delivery_days": 9.91, "mean_price_brl": 40.56, "mean_freight_brl": 14.74, "mean_freight_share_pct": 28.46}, {"category_en": "la_cuisine", "items": 14, "orders": 13, "late_item_pct": 0.0, "median_delivery_days": 7.54, "mean_price_brl": 146.78, "mean_freight_brl": 23.82, "mean_freight_share_pct": 15.19}, {"category_en": "cds_dvds_musicals", "items": 14, "orders": 12, "late_item_pct": 0.0, "median_delivery_days": 10.41, "mean_price_brl": 52.14, "mean_freight_brl": 16.07, "mean_freight_share_pct": 22.75}, {"category_en": "party_supplies", "items": 42, "orders": 38, "late_item_pct": 0.0, "median_delivery_days": 8.06, "mean_price_brl": 106.31, "mean_freight_brl": 19.53, "mean_freight_share_pct": 24.13}, {"category_en": "security_and_services", "items": 2, "orders": 2, "late_item_pct": 0.0, "median_delivery_days": 15.14, "mean_price_brl": 141.64, "mean_freight_brl": 20.61, "mean_freight_share_pct": 12.85}], "sellersTop10": [{"seller_id": "4a3ca9315b744ce9f8e9374361493884", "delivered_orders": 1772, "late_orders": 172, "late_pct": 9.71, "median_handling_days": 1.83, "seller_state": "SP", "rank": 1, "share_of_all_late_pct": 2.63, "cumulative_share_of_all_late_pct": 2.63}, {"seller_id": "1f50f920176fa81dab994f9023523100", "delivered_orders": 1399, "late_orders": 124, "late_pct": 8.86, "median_handling_days": 3.3, "seller_state": "SP", "rank": 2, "share_of_all_late_pct": 1.9, "cumulative_share_of_all_late_pct": 4.53}, {"seller_id": "4869f7a5dfa277a7dca6462dcf3b52b2", "delivered_orders": 1124, "late_orders": 118, "late_pct": 10.5, "median_handling_days": 1.94, "seller_state": "SP", "rank": 3, "share_of_all_late_pct": 1.81, "cumulative_share_of_all_late_pct": 6.34}, {"seller_id": "ea8482cd71df3c1969d7b9473ff13abc", "delivered_orders": 1132, "late_orders": 96, "late_pct": 8.48, "median_handling_days": 2.67, "seller_state": "SP", "rank": 4, "share_of_all_late_pct": 1.47, "cumulative_share_of_all_late_pct": 7.81}, {"seller_id": "6560211a19b47992c3666cc44a7e94c0", "delivered_orders": 1819, "late_orders": 96, "late_pct": 5.28, "median_handling_days": 0.9, "seller_state": "SP", "rank": 5, "share_of_all_late_pct": 1.47, "cumulative_share_of_all_late_pct": 9.28}, {"seller_id": "7c67e1448b00f6e969d365cea6b010ab", "delivered_orders": 973, "late_orders": 89, "late_pct": 9.15, "median_handling_days": 10.98, "seller_state": "SP", "rank": 6, "share_of_all_late_pct": 1.36, "cumulative_share_of_all_late_pct": 10.64}, {"seller_id": "da8622b14eb17ae2831f4ac5b9dab84a", "delivered_orders": 1311, "late_orders": 87, "late_pct": 6.64, "median_handling_days": 1.71, "seller_state": "SP", "rank": 7, "share_of_all_late_pct": 1.33, "cumulative_share_of_all_late_pct": 11.97}, {"seller_id": "cc419e0650a3c5ba77189a1882b7556a", "delivered_orders": 1651, "late_orders": 87, "late_pct": 5.27, "median_handling_days": 1.99, "seller_state": "SP", "rank": 8, "share_of_all_late_pct": 1.33, "cumulative_share_of_all_late_pct": 13.3}, {"seller_id": "8b321bb669392f5163d04c59e235e066", "delivered_orders": 930, "late_orders": 81, "late_pct": 8.71, "median_handling_days": 1.44, "seller_state": "SP", "rank": 9, "share_of_all_late_pct": 1.24, "cumulative_share_of_all_late_pct": 14.54}, {"seller_id": "955fee9216a65b617aa5c0531780ce60", "delivered_orders": 1261, "late_orders": 77, "late_pct": 6.11, "median_handling_days": 1.27, "seller_state": "SP", "rank": 10, "share_of_all_late_pct": 1.18, "cumulative_share_of_all_late_pct": 15.72}]};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const pct2 = n => n.toFixed(2) + "%";
+
+/* theme */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "Light mode" : "Dark mode";
+  try{ localStorage.setItem("shipping-theme", t); }catch(e){}
+}
+$("themeBtn").addEventListener("click", () =>
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+try{
+  const saved = localStorage.getItem("shipping-theme");
+  if(saved) setTheme(saved);
+  else if(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
+}catch(e){}
+
+/* tabs */
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+    document.querySelectorAll("section.page").forEach(p =>
+      p.classList.toggle("active", p.id === "page-" + tab.dataset.page));
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+
+/* generic bar rows */
+function bars(el, rows, max){
+  el.innerHTML = rows.map(r =>
+    `<div class="barrow"><span class="bl" title="${r.label}">${r.label}</span>
+     <div class="track"><div class="fill ${r.cls||""}" style="width:${Math.max(0.6, r.value/max*100).toFixed(1)}%"></div></div>
+     <span class="bv">${r.display}</span></div>`).join("");
+}
+
+/* buffer distribution (fixed scope, from summary) */
+bars($("bufferBars"), [
+  {label:"Early >14 d", value:36.22, display:"36.22%", cls:"ok"},
+  {label:"Early 8–14 d", value:37.69, display:"37.69%", cls:"ok"},
+  {label:"Early 1–7 d", value:17.98, display:"17.98%"},
+  {label:"On the day", value:1.34, display:"1.34%", cls:"amber"},
+  {label:"Late 1–7 d", value:3.31, display:"3.31%", cls:"hot"},
+  {label:"Late 8–14 d", value:1.86, display:"1.86%", cls:"hot"},
+  {label:"Late >14 d", value:1.61, display:"1.61%", cls:"bad"}
+], 37.69);
+
+/* stage medians (fixed scope) */
+bars($("stageBars"), [
+  {label:"Approval · late", value:0.02, display:"0.02 d", cls:"hot"},
+  {label:"Approval · on-time", value:0.01, display:"0.01 d"},
+  {label:"Handling · late", value:3.05, display:"3.05 d", cls:"hot"},
+  {label:"Handling · on-time", value:1.76, display:"1.76 d"},
+  {label:"Transit · late", value:26.20, display:"26.20 d", cls:"hot"},
+  {label:"Transit · on-time", value:6.95, display:"6.95 d"}
+], 26.20);
+
+/* same vs cross (fixed scope) */
+bars($("sameCross"), [
+  {label:"Same-state late %", value:4.50, display:"4.50%", cls:"ok"},
+  {label:"Cross-state late %", value:8.05, display:"8.05%", cls:"hot"},
+  {label:"Same median transit", value:3.63, display:"3.63 d"},
+  {label:"Cross median transit", value:9.17, display:"9.17 d", cls:"hot"}
+], 9.17);
+
+/* review + freight (fixed scope) */
+bars($("reviewBars"), [
+  {label:"1-star · late", value:53.71, display:"53.71%", cls:"bad"},
+  {label:"1-star · on-time", value:6.61, display:"6.61%", cls:"ok"},
+  {label:"5-star · late", value:16.58, display:"16.58%", cls:"amber"},
+  {label:"5-star · on-time", value:62.28, display:"62.28%", cls:"ok"},
+  {label:"Mean stars · late", value:2.27*10, display:"2.27 ★", cls:"bad"},
+  {label:"Mean stars · on-time", value:4.29*10, display:"4.29 ★", cls:"ok"}
+], 62.28);
+bars($("freightBars"), [
+  {label:"Q1 cheapest", value:4.40, display:"4.40%", cls:"ok"},
+  {label:"Q2", value:7.00, display:"7.00%"},
+  {label:"Q3", value:7.73, display:"7.73%", cls:"hot"},
+  {label:"Q4 most expensive", value:7.96, display:"7.96%", cls:"bad"}
+], 7.96);
+
+/* scenarios (estimates, fixed scope) */
+bars($("scenarioBars"), [
+  {label:"Base late %", value:6.77, display:"6.77%", cls:"bad"},
+  {label:"A Transit cap (est.)", value:2.24, display:"2.24%", cls:"ok"},
+  {label:"B Handling SLA 2d (est.)", value:5.13, display:"5.13%"},
+  {label:"C Top-5 routes (est.)", value:5.80, display:"5.80%"},
+  {label:"D Top-10 sellers (est.)", value:6.65, display:"6.65%", cls:"amber"},
+  {label:"E A+B combined (est.)", value:0.70, display:"0.70%", cls:"ok"}
+], 6.77);
+
+/* ---- monthly filter: recomputes from embedded monthly aggregates ---- */
+const mature = DATA.monthly.filter(m => m.delivered_orders >= 1000);
+const fromSel = $("monthFrom"), toSel = $("monthTo");
+mature.forEach(m => {
+  fromSel.add(new Option(m.purchase_month, m.purchase_month));
+  toSel.add(new Option(m.purchase_month, m.purchase_month));
+});
+fromSel.value = mature[0].purchase_month;
+toSel.value = mature[mature.length-1].purchase_month;
+
+function renderMonths(){
+  let a = mature.findIndex(m => m.purchase_month === fromSel.value);
+  let b = mature.findIndex(m => m.purchase_month === toSel.value);
+  if(a > b){ [a,b] = [b,a]; }
+  const sel = mature.slice(a, b+1);
+  const delivered = sel.reduce((s,m) => s + m.delivered_orders, 0);
+  const late = sel.reduce((s,m) => s + m.late_orders, 0);
+  const worst = sel.reduce((w,m) => m.late_pct > w.late_pct ? m : w, sel[0]);
+  const W = 720, H = 250, padL = 34, padB = 34, padT = 22;
+  const maxY = 20, bw = (W - padL - 8) / mature.length;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly late rate chart">`;
+  [0,5,10,15,20].forEach(y => {
+    const yy = padT + (H-padT-padB) * (1 - y/maxY);
+    svg += `<line x1="${padL}" y1="${yy}" x2="${W-4}" y2="${yy}" stroke="var(--line)" stroke-dasharray="3 4"/>
+            <text x="${padL-5}" y="${yy+4}" font-size="10" fill="var(--muted)" text-anchor="end">${y}%</text>`;
+  });
+  const baseY = padT + (H-padT-padB) * (1 - 6.77/maxY);
+  svg += `<line x1="${padL}" y1="${baseY}" x2="${W-4}" y2="${baseY}" stroke="var(--orange)" stroke-width="1.6" stroke-dasharray="6 3"/>
+          <text x="${W-6}" y="${baseY-5}" font-size="10" fill="var(--orange)" text-anchor="end">overall 6.77%</text>`;
+  mature.forEach((m,i) => {
+    const inSel = i >= a && i <= b;
+    const h = (H-padT-padB) * m.late_pct / maxY;
+    const x = padL + i*bw + 2, y = H - padB - h;
+    const fill = !inSel ? "var(--line)" : (m.late_pct >= 12 ? "var(--bad)" : m.late_pct >= 6.77 ? "var(--orange-bright)" : "var(--steel)");
+    svg += `<rect x="${x}" y="${y}" width="${bw-4}" height="${h}" fill="${fill}"><title>${m.purchase_month}: ${pct2(m.late_pct)} late (${fmt(m.late_orders)} of ${fmt(m.delivered_orders)})</title></rect>`;
+    if(m.late_pct >= 12 || m.purchase_month === "2018-06")
+      svg += `<text x="${x+(bw-4)/2}" y="${y-5}" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">${m.late_pct.toFixed(2)}%</text>`;
+    if(i % 2 === 0 || mature.length <= 12)
+      svg += `<text x="${x+(bw-4)/2}" y="${H-padB+15}" font-size="9.5" fill="var(--muted)" text-anchor="middle" transform="rotate(-38 ${x+(bw-4)/2} ${H-padB+15})">${m.purchase_month}</text>`;
+  });
+  svg += "</svg>";
+  $("monthChart").innerHTML = svg;
+  $("monthScope").innerHTML =
+    `FILTER SCOPE — recomputed from monthly aggregates: <b>${sel[0].purchase_month} → ${sel[sel.length-1].purchase_month}</b> · ` +
+    `${fmt(delivered)} delivered · ${fmt(late)} late · <b>${pct2(late/delivered*100)} late</b> in range · ` +
+    `worst month in range ${worst.purchase_month} at ${pct2(worst.late_pct)}. ` +
+    `Headline KPIs above stay fixed-scope (full base).`;
+}
+fromSel.addEventListener("change", renderMonths);
+toSel.addEventListener("change", renderMonths);
+renderMonths();
+
+/* ---- route explorer: recomputes from embedded route aggregates ---- */
+const routeMin = $("routeMin"), routeSel = $("routeSel");
+function routesFiltered(){ return DATA.routes.filter(r => r.delivered_orders >= +routeMin.value); }
+function renderRouteOptions(keep){
+  const list = routesFiltered().slice().sort((x,y) => y.delivered_orders - x.delivered_orders);
+  routeSel.innerHTML = "";
+  list.forEach(r => routeSel.add(new Option(`${r.route.replace("->","→")} · ${fmt(r.delivered_orders)} orders`, r.route)));
+  routeSel.value = list.some(r => r.route === keep) ? keep :
+    (list.some(r => r.route === "SP->RJ") ? "SP->RJ" : list[0].route);
+}
+function renderRoute(){
+  const r = DATA.routes.find(x => x.route === routeSel.value);
+  if(!r) return;
+  const d = (l,v) => `<div class="detail"><div class="d-l">${l}</div><div class="d-v">${v}</div></div>`;
+  $("routeDetail").innerHTML =
+    d("Route", r.route.replace("->","→")) +
+    d("Late %", `<span style="color:${r.late_pct >= 6.77 ? "var(--orange)" : "var(--ok)"}">${pct2(r.late_pct)}</span>`) +
+    d("Delivered / late", `${fmt(r.delivered_orders)} / ${fmt(r.late_orders)}`) +
+    d("Median delivery", r.median_delivery_days.toFixed(2) + " d") +
+    d("Median transit", r.median_transit_days.toFixed(2) + " d") +
+    d("Median handling", r.median_handling_days.toFixed(2) + " d") +
+    d("Median promise", r.median_promise_days.toFixed(2) + " d") +
+    d("Median buffer", "+" + r.median_buffer_days.toFixed(1) + " d") +
+    d("Mean freight", "BRL " + r.mean_freight_brl.toFixed(2)) +
+    d("Excess late vs 6.77%", (r.excess_late_orders_vs_overall > 0 ? "+" : "") + r.excess_late_orders_vs_overall.toFixed(1));
+  const list = routesFiltered();
+  const totD = list.reduce((s,x) => s + x.delivered_orders, 0);
+  const totL = list.reduce((s,x) => s + x.late_orders, 0);
+  $("routeScope").innerHTML =
+    `FILTER SCOPE — ${list.length} routes with ≥${routeMin.value} orders in outputs: ${fmt(totD)} delivered, ${fmt(totL)} late (${pct2(totL/totD*100)}). ` +
+    `Routes below the volume floor are not in the embedded aggregates.`;
+  $("worstTitle").textContent = `Worst routes (≥${routeMin.value} delivered orders)`;
+  const worst = list.slice().sort((x,y) => y.late_pct - x.late_pct).slice(0,10);
+  $("routeTable").innerHTML = worst.map(x =>
+    `<tr${x.route === r.route ? ' class="hl"' : ""}><td>${x.route.replace("->","→")}</td><td>${fmt(x.delivered_orders)}</td><td>${fmt(x.late_orders)}</td>
+     <td><span class="pill ${x.late_pct >= 6.77 ? "bad" : "ok"}">${pct2(x.late_pct)}</span></td>
+     <td>${x.median_delivery_days.toFixed(2)} d</td><td>${x.median_transit_days.toFixed(2)} d</td>
+     <td>+${x.median_buffer_days.toFixed(1)} d</td><td>${x.excess_late_orders_vs_overall > 0 ? "+" : ""}${x.excess_late_orders_vs_overall.toFixed(1)}</td></tr>`).join("");
+}
+routeMin.addEventListener("change", () => { renderRouteOptions(routeSel.value); renderRoute(); });
+routeSel.addEventListener("change", renderRoute);
+renderRouteOptions("SP->RJ");
+renderRoute();
+
+/* ---- sellers top-10 (fixed scope) ---- */
+$("sellerTable").innerHTML = DATA.sellersTop10.map(s =>
+  `<tr${s.median_handling_days >= 10 ? ' class="hl"' : ""}><td>#${s.rank}</td><td>${s.seller_state}</td>
+   <td>${fmt(s.delivered_orders)}</td><td>${fmt(s.late_orders)}</td><td>${pct2(s.late_pct)}</td>
+   <td>${s.median_handling_days.toFixed(2)} d</td><td>${s.cumulative_share_of_all_late_pct.toFixed(2)}%</td></tr>`).join("");
+
+/* ---- category explorer: recomputes from embedded category aggregates ---- */
+const catMin = $("catMin"), catSel = $("catSel");
+function catsFiltered(){ return DATA.categories.filter(c => c.items >= +catMin.value); }
+function renderCatOptions(keep){
+  const list = catsFiltered().slice().sort((x,y) => y.late_item_pct - x.late_item_pct);
+  catSel.innerHTML = "";
+  list.forEach(c => catSel.add(new Option(`${c.category_en} · ${fmt(c.items)} items`, c.category_en)));
+  catSel.value = list.some(c => c.category_en === keep) ? keep :
+    (list.some(c => c.category_en === "office_furniture") ? "office_furniture" : list[0].category_en);
+}
+function renderCat(){
+  const list = catsFiltered().slice().sort((x,y) => y.late_item_pct - x.late_item_pct);
+  const top = list.slice(0,10);
+  bars($("catBars"), top.map(c => ({
+    label: c.category_en, value: c.late_item_pct,
+    display: pct2(c.late_item_pct),
+    cls: c.category_en === catSel.value ? "hot" : (c.late_item_pct >= 6.77 ? "amber" : "")
+  })), Math.max(...top.map(c => c.late_item_pct)));
+  const c = DATA.categories.find(x => x.category_en === catSel.value);
+  if(c){
+    const d = (l,v) => `<div class="detail"><div class="d-l">${l}</div><div class="d-v">${v}</div></div>`;
+    $("catDetail").innerHTML =
+      d("Category", `<span style="font-size:19px">${c.category_en}</span>`) +
+      d("Late items %", pct2(c.late_item_pct)) +
+      d("Items / orders", `${fmt(c.items)} / ${fmt(c.orders)}`) +
+      d("Median delivery", c.median_delivery_days.toFixed(2) + " d") +
+      d("Mean price", "BRL " + c.mean_price_brl.toFixed(2)) +
+      d("Mean freight", "BRL " + c.mean_freight_brl.toFixed(2)) +
+      d("Freight share", pct2(c.mean_freight_share_pct));
+  }
+  $("catScope").innerHTML =
+    `FILTER SCOPE — showing top 10 of ${list.length} categories with ≥${catMin.value} items (item grain). ` +
+    `Small categories can top the list on tiny volume; the ≥1,000-item view is the decision-grade one.`;
+}
+catMin.addEventListener("change", () => { renderCatOptions(catSel.value); renderCat(); });
+catSel.addEventListener("change", renderCat);
+renderCatOptions("office_furniture");
+renderCat();
+</script>
+</body>
+</html>
